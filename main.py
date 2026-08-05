@@ -1,3 +1,4 @@
+import requests
 
 import random
 
@@ -99,7 +100,7 @@ def mostrar_ajuda():
     print("- sair")
     print()
 
-    print(" eu tenho um vocabulario limitado, mas pode conversar comigo normalmente")
+    print("eu tenho um vocabulario limitado, mas pode conversar comigo normalmente")
 
 def mostrar_versão():
     print("versão: 1.4 release")
@@ -114,8 +115,18 @@ def mostrar_versão():
     print("status:")    
     print("sistema operacional")
 
+def pesquisar_internet(pergunta):
+    print("pesquisando na internet...")
 
+    respostas = requests.get("https://api.github.com")
 
+    if respostas.status_code == 200:
+        dados = respostas.json()
+
+        print("conexão realizada com sucesso!")
+        print(dados["current_user_url"])
+    else:
+        print("Erro ao conectar.", respostas.status_code)
 
 import time
 
@@ -340,7 +351,8 @@ def modo_ia():
 
          
          print("ATLAS: ", resposta)    
-         print()
+      else:
+         pesquisar_internet(mensagem)
          continue
 
 
