@@ -1,0 +1,20 @@
+{
+
+    "comprimentos": {
+    "oi":[
+       "Olá",
+       "oi! Como você vai?",
+       "seja bem-vindo",
+       "E um prazer falar com você"
+       ],
+    "olá": "olá! como posso ajudar?",
+    "bom dia": "bom dia! e um prazer conversar com você",
+    "boa tarde": "boa tarde! em que posso ajudar?",
+    "boa noite": "boa noite! como posso ajudar?"
+    },
+     "informações": {
+
+    "quem é você": "eu sou o ATLAS AI, desenvolvido pela atlas development team",
+    "como você está": "estou com todos os meus sistemas operacionais, então estou bem"
+    }
+}
