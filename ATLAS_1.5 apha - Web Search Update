@@ -1,3 +1,5 @@
+from ddgs import DDGS
+
 import html
 
 import re
@@ -147,6 +149,19 @@ def pesquisar_internet(pergunta):
         print(texto)
     else:
         print("Erro ao conectar.", respostas.status_code)
+
+def pesquisar_web(perguntar):
+    resultados = DDGS().text(perguntar, max_results=5)
+
+    for resultado in resultados:
+        print("titulo:", resultado["title"])
+        print("descrição:", resultado["body"])
+        print("link:", resultado["href"])
+        print()
+
+        
+
+
 
 import time
 
@@ -372,7 +387,7 @@ def modo_ia():
          
          print("ATLAS: ", resposta)    
       else:
-         pesquisar_internet(mensagem)
+         pesquisar_web(mensagem)
          continue
 
 
