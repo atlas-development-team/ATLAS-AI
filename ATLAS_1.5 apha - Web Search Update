@@ -53,7 +53,7 @@ def autenticar_desenvolvedor():
         return False
 
 
-def menu_dsenvolvedor():
+def menu_desenvolvedor():
    while True:
        print("\n========= ADT console =========")
        print("[1] informações atlas")
@@ -67,12 +67,12 @@ def menu_dsenvolvedor():
        opcao = input("\nEscolha uma opção: ")
 
        if opcao == "1":
-           print("\nATLAS AI V1.4 alpha")
-           print("Status: operacionais")
+           print("\nATLAS AI V1.5 alpha")
+           print("Status: alpha")
 
 
        elif opcao == "2":
-           print("\nversão v1.4 alpha")
+           print("\nversão v1.5 alpha")
 
        elif opcao == "3":
            print("\n=== desenvolvedores ===")
@@ -151,15 +151,28 @@ def pesquisar_internet(pergunta):
         print("Erro ao conectar.", respostas.status_code)
 
 def pesquisar_web(perguntar):
-    resultados = DDGS().text(perguntar, max_results=5)
+    try:
+       resultados = list(DDGS().text(perguntar, max_results=5))
 
-    for resultado in resultados:
-        print("titulo:", resultado["title"])
-        print("descrição:", resultado["body"])
-        print("link:", resultado["href"])
-        print()
+       if not resultados:
+           print("ATLAS: Não encontrei resultados para essa pesquisa.")
+           return False
 
-        
+       for resultado in resultados:
+           print("titulo", resultado["title"])
+           print("descrição", resultado["body"])
+           print("link", resultado["href"])
+           print()
+
+       return True
+
+    except Exception as erro:
+        print("ATLAS: Não consegui realizar a pesquisa na web.")
+        print("Detalhes:", erro)
+        return False
+
+    return resultados
+     
 
 
 
@@ -387,8 +400,18 @@ def modo_ia():
          
          print("ATLAS: ", resposta)    
       else:
-         pesquisar_web(mensagem)
-         continue
+         pesquisou = pesquisar_web(mensagem)
+
+         if pesquisou:
+             continue
+
+         for resultado in resultados:
+          print("titulo:", resultado["title"])
+          print("descrição:", resultado["body"])
+          print("link:", resultado["href"])
+          print()
+
+          continue
 
 
       if mensagem == "/dev":
@@ -430,3 +453,5 @@ def modo_ia():
          
      
 modo_ia()
+
+    
