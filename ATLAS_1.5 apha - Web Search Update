@@ -158,11 +158,55 @@ def pesquisar_web(perguntar):
            print("ATLAS: Não encontrei resultados para essa pesquisa.")
            return False
 
+       frases = []
+       frases_vistas = set()
+
        for resultado in resultados:
-           print("titulo", resultado["title"])
-           print("descrição", resultado["body"])
-           print("link", resultado["href"])
+           descricao = resultado.get("body", "").strip()
+
+           if not descricao:
+               continue
+
+           primeira_frase = descricao.split(".")[0].strip()
+
+           if not primeira_frase:
+                continue
+
+           chave = primeira_frase.casefold()
+
+           if chave not in frases_vistas:
+                frases.append(primeira_frase)
+                frases_vistas.add(chave)
+
+           if len(frases) == 3:
+                break
+
+       resumo = "".join(frases)
+
+       limite = 600
+
+       if len(resumo) > limite:
+          resumo = resumo[:limite].rsplit(" ",1)[0]+ "..."
+
+       print()
+       print("ATLAS AI -- RESUMO DA PESQUISA")
+       print("-" * 35)
+
+       if resumo:
+           print(resumo)
+       else:
+           print("Não foi possivel montar um resumo.")
+
+       print()
+       print("ATLAS AI -- FONTES ENCONTRADAS")
+       print("-" * 35)
+
+       for resultado in resultados:
+           print("titulo:", resultado.get("title", "Sem titulo"))
+           print("descrição:", resultado.get("body", "Sem descrição"))
+           print("link:", resultado.get("href", "Sem link"))
            print()
+          
 
        return True
 
@@ -405,13 +449,6 @@ def modo_ia():
          if pesquisou:
              continue
 
-         for resultado in resultados:
-          print("titulo:", resultado["title"])
-          print("descrição:", resultado["body"])
-          print("link:", resultado["href"])
-          print()
-
-          continue
 
 
       if mensagem == "/dev":
@@ -453,5 +490,3 @@ def modo_ia():
          
      
 modo_ia()
-
-    
