@@ -47,7 +47,7 @@ ATLAS: Analisei 3 item(ns), com 1870 venda(s) no total.
 
 ```bash
 pip install -r requirements.txt
-python "ATLAS_1.5 apha - Web Search Update"
+python "atlas AI.py"
 ```
 
 ## Comandos principais
@@ -87,7 +87,7 @@ A pesquisa na internet do ATLAS é limitada a temas e sites que ajudam empresas 
 
 ```text
 ATLAS-AI/
-├── ATLAS_1.5 apha - Web Search Update   # versão atual, com DuckDuckGo
+├── atlas AI.py                          # código principal, versão 1.5 com DuckDuckGo
 ├── main.py                              # versão anterior
 ├── respostas.json                       # respostas da conversa
 ├── sinonimos.json                       # formas diferentes de pedir a mesma coisa
