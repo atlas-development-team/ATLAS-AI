@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="ATLAS AI - Suporte inteligente para empresas e PJ">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#020617"/><stop offset=".55" stop-color="#04152e"/><stop offset="1" stop-color="#02101f"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#0284c7"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#67e8f9"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1280" height="420" fill="url(#bg)"/>
+  <g stroke="#0ea5e9" stroke-opacity=".22" fill="none">
+    <path d="M0 330h210l45-45h150M0 90h180l55 55h170M1280 80H1070l-50 50H850M1280 340H1050l-45-45H840"/>
+    <path d="M90 420V300l60-60M1190 0v120l-60 60M180 0v80l50 50M1100 420v-90l-50-50"/>
+  </g>
+  <g fill="#38bdf8">
+    <circle cx="150" cy="105" r="3"/><circle cx="250" cy="300" r="2.5"/><circle cx="1080" cy="120" r="3"/>
+    <circle cx="990" cy="315" r="2.5"/><circle cx="390" cy="70" r="2"/><circle cx="890" cy="60" r="2"/>
+    <circle cx="70" cy="220" r="2"/><circle cx="1210" cy="230" r="2"/>
+  </g>
+  <g transform="translate(470 38)" filter="url(#glow)" fill="none" stroke="url(#neon)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 170 L105 10 L190 170 M58 112 H152"/>
+    <circle cx="105" cy="118" r="48" stroke-width="4"/>
+    <path d="M57 118h96M105 70v96M72 82c20 18 46 18 66 0M72 154c20-18 46-18 66 0" stroke-width="3.5"/>
+    <path d="M205 170v-55l38-38 30 28 52-72" stroke-width="6"/>
+    <path d="M300 34h27v27" stroke-width="6"/>
+    <path d="M228 170v-38M268 170v-70M308 170v-112" stroke-width="15" stroke-opacity=".55"/>
+  </g>
+  <text x="640" y="300" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="82" font-weight="800" letter-spacing="4" fill="#ffffff">ATLAS AI</text>
+  <text x="640" y="348" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#7dd3fc">Suporte inteligente para empresas e PJ</text>
+</svg>
