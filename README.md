@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/vers%C3%A3o-1.5%20alpha-0ea5e9?style=flat-square" alt="Versão 1.5 alpha">
   <img src="https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3">
   <img src="https://img.shields.io/badge/foco-empresas%20e%20PJ-0284c7?style=flat-square" alt="Foco em empresas e PJ">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-n%C3%A3o%20comercial-334155?style=flat-square" alt="Licença não comercial"></a>
+  <a href="licenca/LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-n%C3%A3o%20comercial-334155?style=flat-square" alt="Licença não comercial"></a>
 </p>
 
 <p align="center"><b>A IA que ajuda sua empresa a entender os números e vender melhor.</b></p>
@@ -46,7 +46,7 @@ ATLAS: Analisei 3 item(ns), com 1870 venda(s) no total.
 ## Como rodar
 
 ```bash
-pip install -r requirements.txt
+pip install -r txt/requirements.txt
 python "atlas AI.py"
 ```
 
@@ -88,11 +88,17 @@ A pesquisa na internet do ATLAS é limitada a temas e sites que ajudam empresas 
 ```text
 ATLAS-AI/
 ├── atlas AI.py                          # código principal, versão 1.5 com DuckDuckGo
-├── main.py                              # versão anterior
-├── respostas.json                       # respostas da conversa
-├── sinonimos.json                       # formas diferentes de pedir a mesma coisa
-├── desenvolvedores.json                 # equipe de desenvolvimento
-├── requirements.txt                     # dependências
+├── README.md                            # apresentação do projeto
+├── json/
+│   ├── respostas.json                   # respostas da conversa
+│   ├── sinonimos.json                   # formas diferentes de pedir a mesma coisa
+│   └── desenvolvedores.json             # equipe de desenvolvimento
+├── txt/
+│   └── requirements.txt                 # dependências
+├── licenca/
+│   └── LICENSE                          # licença do projeto
+├── versao-antiga/
+│   └── main.py                          # versão anterior
 └── assets/
     └── atlas-banner.svg                 # identidade visual do projeto
 ```
@@ -103,4 +109,4 @@ Desenvolvido pela **Atlas Development Team (ADT)**.
 
 ## Licença
 
-Uso pessoal, educacional e não comercial, conforme a [licença do projeto](LICENSE).
+Uso pessoal, educacional e não comercial, conforme a [licença do projeto](licenca/LICENSE).

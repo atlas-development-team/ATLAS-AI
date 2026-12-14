@@ -20,13 +20,13 @@ import random
 
 import json
 
-with open("respostas.json", "r", encoding="utf-8") as arquivo:
+with open("json/respostas.json", "r", encoding="utf-8") as arquivo:
  banco = json.load(arquivo)
 
-with open("sinonimos.json", "r", encoding="utf-8") as arquivo:
+with open("json/sinonimos.json", "r", encoding="utf-8") as arquivo:
  sinonimo = json.load(arquivo)
 
-with open("desenvolvedores.json", "r", encoding="utf-8") as arquivo:
+with open("json/desenvolvedores.json", "r", encoding="utf-8") as arquivo:
  desenvolvedores = json.load(arquivo)
 
 
