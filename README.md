@@ -43,6 +43,10 @@ ATLAS: Analisei 3 item(ns), com 1870 venda(s) no total.
        na próxima planilha.
 ```
 
+## Versão visual
+
+O ATLAS também tem um visual de site, estilo chat, na pasta [`site/`](site/). Para testar, abra o arquivo `site/index.html` no navegador e toque no botão **+** para enviar uma planilha CSV ou Excel.
+
 ## Como rodar
 
 ```bash
@@ -99,6 +103,8 @@ ATLAS-AI/
 │   └── LICENSE                          # licença do projeto
 ├── versao-antiga/
 │   └── main.py                          # versão anterior
+├── site/
+│   └── index.html                       # visual do ATLAS, estilo chat
 └── assets/
     └── atlas-banner.svg                 # identidade visual do projeto
 ```

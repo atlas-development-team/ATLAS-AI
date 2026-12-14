@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATLAS AI — Suporte para empresas e PJ</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#0b1220;color:#e5eefc;display:flex;height:100vh;overflow:hidden}
+aside{width:280px;background:#07101f;border-right:1px solid #16304f;padding:22px 18px;display:flex;flex-direction:column;gap:18px}
+.logo{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border:2px solid #38bdf8;border-radius:14px;display:grid;place-items:center;font-size:28px;font-weight:800;color:#38bdf8;box-shadow:0 0 24px #0284c766}
+.logo b{font-size:22px;letter-spacing:1px}.logo small{display:block;color:#7dd3fc;font-weight:400;letter-spacing:0}
+button{font:inherit;cursor:pointer}.new{background:linear-gradient(135deg,#0284c7,#38bdf8);color:white;border:0;border-radius:14px;padding:13px;font-weight:700}
+.nav{display:grid;gap:8px}.nav button{background:transparent;color:#cbd5e1;border:0;text-align:left;padding:11px 12px;border-radius:11px}.nav button:hover{background:#10233c;color:white}
+.sidefoot{margin-top:auto;color:#7c93ad;font-size:13px;line-height:1.5}
+main{flex:1;display:flex;flex-direction:column;min-width:0;background:radial-gradient(circle at 50% -10%,#123a63 0,#0b1220 45%)}
+header{height:64px;border-bottom:1px solid #16304f;display:flex;align-items:center;justify-content:space-between;padding:0 26px}
+header b{font-size:18px}.status{color:#7dd3fc;font-size:14px}.status:before{content:"●";color:#22c55e;margin-right:7px}
+#chat{flex:1;overflow-y:auto;padding:34px max(24px,8vw)}
+.hero{text-align:center;margin:5vh auto 30px;max-width:760px}.hero .big{font-size:56px;font-weight:850;letter-spacing:2px}.hero p{color:#a9bed6;font-size:19px;line-height:1.55}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;max-width:920px;margin:auto}
+.card{background:#101e33cc;border:1px solid #1e3a5f;border-radius:18px;padding:18px;text-align:left;color:#e5eefc}.card:hover{border-color:#38bdf8;transform:translateY(-2px)}.card b{display:block;margin-bottom:7px}.card span{color:#93a9c2;font-size:14px;line-height:1.45}
+.msg{display:flex;gap:13px;max-width:920px;margin:22px auto;line-height:1.65;white-space:pre-wrap}.avatar{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:#082f49;color:#38bdf8;border:1px solid #155e86}
+.msg.user{flex-direction:row-reverse}.msg.user .avatar{background:#1d4ed8;color:white}.bubble{background:#101e33;border:1px solid #1e3a5f;border-radius:18px;padding:15px 18px}.msg.user .bubble{background:#075985;border-color:#0284c7}
+.composer{padding:18px max(24px,8vw) 24px}.box{max-width:920px;margin:auto;background:#101e33;border:1px solid #24507e;border-radius:24px;display:flex;align-items:flex-end;gap:8px;padding:10px;box-shadow:0 18px 50px #0008}
+textarea{flex:1;background:transparent;border:0;outline:0;color:white;resize:none;font:inherit;max-height:140px;padding:10px}
+.icon{width:44px;height:44px;border-radius:50%;border:0;background:#162b47;color:#bae6fd;font-size:21px}.send{background:#0ea5e9;color:white}
+.hint{text-align:center;color:#6f87a1;font-size:12px;margin-top:10px}
+@media(max-width:760px){aside{display:none}.hero .big{font-size:40px}#chat{padding:22px 16px}.composer{padding:12px}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><div class="mark">A</div><div><b>ATLAS AI</b><small>empresas e PJ</small></div></div>
+  <button class="new" onclick="novaConversa()">＋ Nova conversa</button>
+  <nav class="nav">
+    <button onclick="atalho('analisar planilha')">▦ Analisar planilha</button>
+    <button onclick="atalho('fluxo de caixa')">◈ Fluxo de caixa</button>
+    <button onclick="atalho('marketing')">◎ Marketing</button>
+    <button onclick="atalho('estoque')">▤ Estoque</button>
+    <button onclick="atalho('/ajuda')">? Ajuda</button>
+  </nav>
+  <div class="sidefoot">ATLAS v1.5 alpha<br>Atlas Development Team</div>
+</aside>
+<main>
+  <header><b>ATLAS AI</b><span class="status">Suporte para empresas e PJ</span></header>
+  <section id="chat">
+    <div id="welcome">
+      <div class="hero"><div class="big">ATLAS AI</div><p>Suporte inteligente para empresas e PJ.<br>Envie sua planilha de vendas ou pergunte sobre o seu negócio.</p></div>
+      <div class="cards">
+        <button class="card" onclick="atalho('analisar planilha')"><b>Analisar planilha</b><span>Descubra o item menos vendido e como melhorar as vendas dele.</span></button>
+        <button class="card" onclick="atalho('meu item não tá vendendo bem')"><b>Item vendendo mal</b><span>Entenda as causas mais comuns e o próximo passo.</span></button>
+        <button class="card" onclick="atalho('fluxo de caixa')"><b>Fluxo de caixa</b><span>Organize entradas, saídas e o saldo da empresa.</span></button>
+        <button class="card" onclick="atalho('marketing')"><b>Marketing</b><span>Divulgue melhor seus produtos e serviços.</span></button>
+      </div>
+    </div>
+  </section>
+  <div class="composer">
+    <div class="box">
+      <label class="icon" for="file" title="Enviar planilha" style="display:grid;place-items:center;cursor:pointer">＋</label>
+      <input id="file" type="file" accept=".csv,.xlsx,.xlsm,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden">
+      <textarea id="input" rows="1" placeholder="Pergunte sobre sua empresa ou envie uma planilha..."></textarea>
+      <button class="icon send" title="Enviar" onclick="enviar()">↑</button>
+    </div>
+    <div class="hint">O ATLAS ajuda com vendas, planilhas, caixa, estoque, precificação, marketing e atendimento.</div>
+  </div>
+</main>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('input');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function add(texto,quem='atlas'){
+  document.getElementById('welcome')?.remove();
+  const d=document.createElement('div');d.className='msg '+quem;
+  d.innerHTML=`<div class="avatar">${quem==='user'?'👤':'A'}</div><div class="bubble"></div>`;
+  d.querySelector('.bubble').textContent=texto;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
+}
+function responder(texto){const t=add('ATLAS está analisando...');setTimeout(()=>{t.querySelector('.bubble').textContent=texto;chat.scrollTop=chat.scrollHeight},450)}
+function novaConversa(){location.reload()}
+function atalho(t){input.value=t;enviar()}
+function orientacao(t){
+  if(/vendendo (mal|pouco)|nao ta vendendo|nao vende|vende pouco/.test(t))return "Consigo descobrir analisando sua planilha de vendas. Toque no + e envie a planilha exportada.\n\nEu comparo esse item com os outros e aponto se ele está vendendo pouco. As causas mais comuns são preço alto para o mercado, pouca divulgação, foto ou descrição fraca, falta de estoque e concorrência mais forte.";
+  if(t.includes('fluxo de caixa')||t.includes('caixa'))return "Para cuidar do fluxo de caixa: registre toda entrada e saída com data, separe o dinheiro da empresa do pessoal, acompanhe o saldo toda semana e só faça uma compra grande depois de conferir os pagamentos próximos.";
+  if(t.includes('precific')||t.includes('preco'))return "Para precificar: some custo do produto, taxas, frete e impostos, adicione a margem de lucro que você precisa e compare com o mercado. Não baixe o preço sem saber se ele ainda cobre todos os custos.";
+  if(t.includes('estoque'))return "Para organizar o estoque: conte o que tem, marque o mínimo de cada item, acompanhe o que gira rápido e evite deixar dinheiro parado em produto que quase não vende.";
+  if(t.includes('marketing')||t.includes('divulg'))return "Para divulgar melhor: mostre o benefício principal do produto, use foto ou vídeo claro, diga o preço e como comprar, e destaque depoimentos de clientes. Teste uma divulgação por vez para saber o que trouxe venda.";
+  if(t.includes('atendimento')||t.includes('cliente'))return "Para melhorar o atendimento: responda rápido, confirme o pedido e o prazo, avise se atrasar e peça uma avaliação depois da entrega. Cliente bem atendido volta e indica a empresa.";
+  if(t.includes('mei')||t.includes('imposto')||t.includes('nota fiscal')||t.includes('cnpj'))return "Sobre MEI, CNPJ, impostos e nota fiscal, as regras mudam conforme a atividade e o faturamento. Posso orientar pelos sites oficiais e de apoio a empresas, mas confirme a decisão final com um contador.";
+  if(t.includes('venda')||t.includes('vender'))return "Para vender mais: identifique seu item mais vendido e o menos vendido, divulgue as qualidades do item fraco, monte um combo com o item forte e acompanhe o resultado na planilha. Toque no + para enviar sua planilha.";
+  return null;
+}
+function enviar(){
+  const texto=input.value.trim();if(!texto)return;input.value='';add(texto,'user');
+  const t=norm(texto);
+  if(t.includes('analisar planilha')||t.includes('item menos vendido'))return responder("Envie sua planilha de vendas em CSV ou Excel tocando no botão + aqui embaixo.\n\nEu identifico o item menos vendido, o mais vendido, a receita total e sugiro como melhorar.");
+  if(t==='/ajuda'||t==='ajuda')return responder("Você pode me pedir:\n\n• analisar planilha\n• fluxo de caixa\n• precificação\n• marketing\n• estoque\n• cadastro\n• projeto\n• creditos\n• sair\n\nSou uma IA de suporte a empresas e PJ.");
+  if(t==='/versao'||t==='versao')return responder("ATLAS AI\nversão: 1.5 alpha\n\nNovidades:\n• suporte a empresas e PJ\n• análise de planilha de vendas\n• pesquisa limitada a sites que ajudam empresas\n• orientações de vendas, caixa, estoque e marketing");
+  if(t.includes('creditos'))return responder("Créditos do ATLAS AI\n\ndesenvolvedor: kauã gabriel\nassistente de desenvolvimento: chatgpt\nauxiliar de desenvolvimento: vinicios gomes");
+  if(t.includes('projeto'))return responder("O projeto ATLAS AI ainda está em desenvolvimento e foi criado para ajudar empresas a analisar seus dados, entender as vendas e tomar decisões melhores.");
+  if(t.includes('cadastro'))return responder("Entendido, vamos iniciar seu cadastro. Por enquanto, nesta versão visual, me diga seu nome, idade e cidade.");
+  if(t.includes('sair'))return responder("Foi um prazer conversar com você. Obrigado por utilizar o ATLAS AI. Espero encontrá-lo novamente na próxima sessão.");
+  if(['oi','ola','opa','e ai','bom dia','boa tarde','boa noite'].includes(t))return responder("Olá! É um prazer falar com você. Como posso ajudar sua empresa hoje?");
+  const o=orientacao(t);if(o)return responder(o);
+  const empresa=/(empresa|negocio|venda|cliente|produto|item|estoque|preco|lucro|receita|faturamento|marketing|loja|mei|cnpj|imposto|planilha|gestao|financeiro|custo|promocao|mercado)/.test(t);
+  if(!empresa)return responder("Eu sou uma IA de suporte a empresas e PJ.\nPosso ajudar com vendas, planilhas, estoque, precificação, fluxo de caixa, marketing, atendimento e gestão do negócio.");
+  responder("Entendi. Para eu analisar com os números da sua empresa, envie a planilha de vendas no botão + ou me conte mais detalhes do produto, preço, estoque e divulgação.");
+}
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviar()}});
+function numero(v){if(typeof v==='number')return v;let s=String(v??'').replace('R$','').trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0}
+function analisar(registros){
+  const totais={};
+  for(const r of registros){
+    const d={};for(const k in r)d[norm(k)]=r[k];
+    const item=d.produto||d.item||d.nome||d.descricao;if(!item)continue;
+    const qtd=numero(d.quantidade??d.qtd??d.vendas??d.unidades??1);
+    let receita=0;
+    if('receita'in d||'faturamento'in d||'valor total'in d||'total'in d)receita=numero(d.receita??d.faturamento??d['valor total']??d.total);
+    else if('preco'in d||'valor'in d)receita=qtd*numero(d.preco??d.valor);
+    totais[item]=totais[item]||{qtd:0,receita:0};totais[item].qtd+=qtd;totais[item].receita+=receita;
+  }
+  const itens=Object.entries(totais).sort((a,b)=>a[1].qtd-b[1].qtd);
+  if(!itens.length)return "Não encontrei itens na planilha. Confira se ela tem colunas como produto/item, quantidade/vendas e valor/preço.";
+  const [menorNome,menor]=itens[0],[maiorNome,maior]=itens[itens.length-1];
+  const total=itens.reduce((s,x)=>s+x[1].qtd,0),receita=itens.reduce((s,x)=>s+x[1].receita,0);
+  return `Analisei ${itens.length} item(ns), com ${total} venda(s) no total.\n\nO item menos vendido é ${menorNome}, com ${menor.qtd} venda(s) (${(menor.qtd/total*100).toFixed(1)}% do total).\nO item mais vendido é ${maiorNome}, com ${maior.qtd} venda(s).${receita?`\nA receita total da planilha é R$ ${receita.toLocaleString('pt-BR',{minimumFractionDigits:2})}.`:''}\n\nPara melhorar as vendas de ${menorNome}: divulgue as qualidades dele, coloque ele em destaque, monte um combo com ${maiorNome}, revise foto, descrição, preço e estoque, e acompanhe se as vendas sobem na próxima planilha.`;
+}
+function parseCSV(texto){
+  const primeira=texto.trim().split(/\r?\n/)[0]||'';
+  const delim=(primeira.split(';').length>primeira.split(',').length)?';':',';
+  const linhas=[];let linha=[],campo='',aspas=false;
+  const src=texto.replace(/^\uFEFF/,'');
+  for(let i=0;i<src.length;i++){
+    const c=src[i];
+    if(aspas){
+      if(c==='"'&&src[i+1]==='"'){campo+='"';i++}
+      else if(c==='"')aspas=false;
+      else campo+=c;
+    }else if(c==='"')aspas=true;
+    else if(c===delim){linha.push(campo.trim());campo=''}
+    else if(c==='\n'){linha.push(campo.trim());campo='';if(linha.some(x=>x!==''))linhas.push(linha);linha=[]}
+    else if(c!=='\r')campo+=c;
+  }
+  linha.push(campo.trim());if(linha.some(x=>x!==''))linhas.push(linha);
+  if(!linhas.length)return[];
+  const cab=linhas[0];
+  return linhas.slice(1).map(v=>{const o={};cab.forEach((c,i)=>o[c]=v[i]);return o});
+}
+document.getElementById('file').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;add('📎 '+f.name,'user');
+  try{
+    let registros;
+    if(/\.xlsx?$|\.xlsm$/i.test(f.name)){
+      if(!window.XLSX)throw new Error('leitor de Excel não carregou; exporte em CSV');
+      const wb=XLSX.read(await f.arrayBuffer());registros=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+    }else registros=parseCSV(await f.text());
+    responder(analisar(registros));
+  }catch(err){responder('Não consegui ler essa planilha. Detalhes: '+err.message)}
+});
+</script>
+</body>
+</html>
