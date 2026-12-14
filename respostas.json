@@ -1,20 +1,22 @@
 {
-
-    "comprimentos": {
-    "oi":[
-       "Olá",
-       "oi! Como você vai?",
-       "seja bem-vindo",
-       "E um prazer falar com você"
-       ],
+  "comprimentos": {
+    "oi": [
+      "Olá",
+      "oi! Como você vai?",
+      "seja bem-vindo",
+      "E um prazer falar com você"
+    ],
     "olá": "olá! como posso ajudar?",
     "bom dia": "bom dia! e um prazer conversar com você",
     "boa tarde": "boa tarde! em que posso ajudar?",
     "boa noite": "boa noite! como posso ajudar?"
-    },
-     "informações": {
-
+  },
+  "informações": {
     "quem é você": "eu sou o ATLAS AI, desenvolvido pela atlas development team",
     "como você está": "estou com todos os meus sistemas operacionais, então estou bem"
-    }
+  },
+  "empresas": {
+    "o que voce faz": "eu sou o ATLAS AI, uma IA de suporte a empresas e PJ. Posso analisar planilhas de vendas e ajudar com vendas, fluxo de caixa, estoque, precificação, marketing e atendimento",
+    "como voce pode ajudar minha empresa": "posso analisar sua planilha de vendas, mostrar o item menos vendido e sugerir melhorias. Diga: analisar planilha"
+  }
 }

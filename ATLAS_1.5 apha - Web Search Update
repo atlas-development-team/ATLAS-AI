@@ -2,6 +2,16 @@ from ddgs import DDGS
 
 import html
 
+import csv
+
+import os
+
+import unicodedata
+
+from collections import defaultdict
+
+from urllib.parse import quote_plus, urlparse
+
 import re
 
 import requests
@@ -21,16 +31,10 @@ with open("desenvolvedores.json", "r", encoding="utf-8") as arquivo:
 
 
 def procurar_respostas(mensagem):
-  for categoria in banco.values():
-    if mensagem in categoria:
-     resposta = categoria[mensagem]
-
-     if isinstance(resposta, list):
-         return random.choice(resposta)
-
-     return resposta
-
-  return None 
+  texto = _normalizar_texto(mensagem)
+  if texto in ("/ajuda", "/versao", "/dev") or any(comando in texto for comando in ("cadastro", "projeto", "creditos", "sair")):
+      return " "
+  return None
 
 def interpretar_mensagem(mensagem):
      for frase_padrao, lista in sinonimo.items():
@@ -46,11 +50,11 @@ def autenticar_desenvolvedor():
     for dev in desenvolvedores["desenvolvedores"]:
         if dev["id"] == id_dev and dev["senha"] == senha:
             print(f"\nBem-vindo, {dev['usuario']}!")
-            menu_dsenvolvedor()
+            menu_desenvolvedor()
             return True
 
-        print("\nAesso negado.")
-        return False
+    print("\nAcesso negado.")
+    return False
 
 
 def menu_desenvolvedor():
@@ -100,10 +104,15 @@ def mostrar_ajuda():
     print("- cadastro")
     print("- projeto")
     print("- creditos")
+    print("- analisar planilha")
+    print("- fluxo de caixa")
+    print("- precificação")
+    print("- marketing")
+    print("- estoque")
     print("- sair")
     print()
 
-    print("eu tenho um vocabulario limitado, mas pode conversar comigo normalmente")
+    print("sou uma IA de suporte a empresas e PJ: posso ajudar com vendas, planilhas e gestão do negócio")
 
 def mostrar_versão():
     print("versão: 1.5 alpha")
@@ -112,18 +121,20 @@ def mostrar_versão():
     print("Atlas Development Team")
     print()
     print("novidades:")
-    print("-pequisa a internet") 
-    print("-integração com wikipedia")
-    print("-Github Integrado")
-    print("-melhorias de estabilidade")
+    print("-suporte a empresas e PJ") 
+    print("-análise de planilha de vendas")
+    print("-pesquisa na internet limitada a sites que ajudam empresas")
+    print("-orientações de vendas, caixa, estoque e marketing")
     print()
     print("status:")    
     print("Alpha")
 
 def pesquisar_internet(pergunta):
-    print("pesquisando na internet...")
+    if not tema_empresarial(pergunta):
+        return _recusar_fora_do_negocio()
+    print("pesquisando em fontes que ajudam empresas...")
     
-    url = f"https://pt.wikipedia.org/w/api.php?action=query&list=search&srsearch={pergunta}&format=json"
+    url = "https://pt.wikipedia.org/w/api.php?action=query&list=search&format=json&srsearch=" + quote_plus(pergunta)
 
     cabecalho = {
         "User-Agent": "ATLAS-AI/1.5 (Atlas Development Team"}
@@ -131,13 +142,17 @@ def pesquisar_internet(pergunta):
 
 
 
-    respostas = requests.get(url, headers=cabecalho)
+    respostas = requests.get(url, headers=cabecalho, timeout=15)
 
 
     if respostas.status_code == 200:
         dados = respostas.json()
 
-        resultado = dados["query"]["search"][0]
+        resultados = dados.get("query", {}).get("search", [])
+        if not resultados:
+            print("ATLAS: Não encontrei resultados empresariais para essa pesquisa.")
+            return False
+        resultado = resultados[0]
 
         
 
@@ -151,12 +166,28 @@ def pesquisar_internet(pergunta):
         print("Erro ao conectar.", respostas.status_code)
 
 def pesquisar_web(perguntar):
+    texto = _normalizar_texto(perguntar)
+    if any(comando in texto for comando in ("analisar planilha", "analise de vendas", "item menos vendido", "menos vendido", "planilha de vendas")):
+        print("ATLAS: ", analisar_planilha_interativa())
+        return True
+    orientacao = orientacao_empresarial(perguntar)
+    if orientacao:
+        print("ATLAS: ", orientacao)
+        return True
+    for categoria in banco.values():
+        if perguntar in categoria:
+            resposta = categoria[perguntar]
+            print("ATLAS: ", random.choice(resposta) if isinstance(resposta, list) else resposta)
+            return True
+    if not tema_empresarial(perguntar):
+        return _recusar_fora_do_negocio()
     try:
-       resultados = list(DDGS().text(perguntar, max_results=5))
+       resultados = [r for r in DDGS().text(perguntar, max_results=10) if site_empresarial(r.get("href", ""))][:5]
 
        if not resultados:
-           print("ATLAS: Não encontrei resultados para essa pesquisa.")
-           return False
+           print("ATLAS: Não encontrei resultados em sites que ajudam empresas para essa pesquisa.")
+           print("Tente perguntar de outro jeito ou diga 'analisar planilha' para eu olhar seus números.")
+           return True
 
        frases = []
        frases_vistas = set()
@@ -211,13 +242,198 @@ def pesquisar_web(perguntar):
        return True
 
     except Exception as erro:
-        print("ATLAS: Não consegui realizar a pesquisa na web.")
-        print("Detalhes:", erro)
-        return False
+        print("ATLAS: Não consegui realizar a pesquisa na web agora.")
+        print("Mas posso ajudar com seus números: diga 'analisar planilha', 'fluxo de caixa', 'estoque' ou 'marketing'.")
+        return True
 
     return resultados
      
 
+
+
+# ============================================================
+# ATLAS para empresas e PJ
+# Pesquisa limitada a temas e sites que ajudam o negócio.
+# ============================================================
+
+TEMAS_EMPRESARIAIS = {
+    "empresa", "empresas", "negocio", "negocios", "venda", "vendas", "vender",
+    "cliente", "clientes", "produto", "produtos", "item", "itens", "estoque",
+    "preco", "precificacao", "lucro", "receita", "faturamento", "caixa",
+    "fluxo de caixa", "marketing", "divulgacao", "divulgar", "anuncio",
+    "loja", "comercio", "mei", "pj", "cnpj", "imposto", "impostos", "nota fiscal",
+    "atendimento", "fornecedor", "fornecedores", "planilha", "relatorio",
+    "gestao", "financeiro", "financas", "custo", "custos", "despesa", "despesas",
+    "promocao", "desconto", "mercado", "concorrencia", "empreendedor",
+    "pequena empresa", "microempresa", "servico", "servicos", "contrato",
+    "funcionario", "equipe", "contratacao", "salario", "contabilidade",
+}
+
+TEMAS_FORA_DO_NEGOCIO = {
+    "fortnite", "jogo", "jogos", "game", "games", "futebol", "anime",
+    "filme", "filmes", "serie", "series", "musica", "celebridade",
+    "fofoca", "horoscopo", "receita de bolo",
+}
+
+SITES_EMPRESARIAIS = (
+    "sebrae.com.br", "gov.br", "ibge.gov.br", "bcb.gov.br", "caixa.gov.br",
+    "bndes.gov.br", "exame.com", "valor.globo.com", "infomoney.com.br",
+    "contabeis.com.br", "jornalcontabil.com.br", "empreendedor.com.br",
+    "pequenasempresasgrandesnegocios.globo.com", "administradores.com.br",
+    "endeavor.org.br", "fgv.br", "wikipedia.org",
+)
+
+
+def _normalizar_texto(texto):
+    texto = unicodedata.normalize("NFKD", str(texto).lower())
+    texto = "".join(c for c in texto if not unicodedata.combining(c))
+    return re.sub(r"\s+", " ", texto).strip()
+
+
+def tema_empresarial(texto):
+    normalizado = _normalizar_texto(texto)
+    if any(tema in normalizado for tema in TEMAS_FORA_DO_NEGOCIO):
+        return False
+    return any(tema in normalizado for tema in TEMAS_EMPRESARIAIS)
+
+
+def site_empresarial(url):
+    dominio = urlparse(url or "").netloc.lower().removeprefix("www.")
+    return any(dominio == site or dominio.endswith("." + site) for site in SITES_EMPRESARIAIS)
+
+
+def _recusar_fora_do_negocio():
+    print("ATLAS: Eu sou uma IA de suporte a empresas e PJ.")
+    print("Posso ajudar com vendas, planilhas, estoque, precificação,")
+    print("fluxo de caixa, marketing, atendimento e gestão do negócio.")
+    return True
+
+
+def orientacao_empresarial(mensagem):
+    texto = _normalizar_texto(mensagem)
+    if "fluxo de caixa" in texto or "caixa" in texto:
+        return ("Para cuidar do fluxo de caixa: registre toda entrada e saída com data, "
+                "separe o dinheiro da empresa do pessoal, acompanhe o saldo toda semana "
+                "e só faça uma compra grande depois de conferir os pagamentos próximos.")
+    if "precific" in texto or "preco" in texto:
+        return ("Para precificar: some custo do produto, taxas, frete e impostos, "
+                "adicione a margem de lucro que você precisa e compare com o mercado. "
+                "Não baixe o preço sem saber se ele ainda cobre todos os custos.")
+    if "estoque" in texto:
+        return ("Para organizar o estoque: conte o que tem, marque o mínimo de cada item, "
+                "acompanhe o que gira rápido e evite deixar dinheiro parado em produto "
+                "que quase não vende.")
+    if "marketing" in texto or "divulg" in texto or "anuncio" in texto:
+        return ("Para divulgar melhor: mostre o benefício principal do produto, use foto ou "
+                "vídeo claro, diga o preço e como comprar, e destaque depoimentos de clientes. "
+                "Teste uma divulgação por vez para saber o que trouxe venda.")
+    if "atendimento" in texto or "cliente" in texto:
+        return ("Para melhorar o atendimento: responda rápido, confirme o pedido e o prazo, "
+                "avise se atrasar e peça uma avaliação depois da entrega. Cliente bem atendido "
+                "volta e indica a empresa.")
+    if "mei" in texto or "imposto" in texto or "nota fiscal" in texto or "cnpj" in texto:
+        return ("Sobre MEI, CNPJ, impostos e nota fiscal, as regras mudam conforme a atividade "
+                "e o faturamento. Eu posso pesquisar em sites oficiais e de apoio a empresas, "
+                "mas confirme a decisão final com um contador.")
+    if any(frase in texto for frase in ("vendendo mal", "vendendo pouco", "nao ta vendendo", "não tá vendendo", "nao esta vendendo", "nao vende", "vende pouco", "vende mal", "nao vendendo")):
+        return ("Consigo descobrir analisando sua planilha de vendas: exporte a planilha e diga "
+                "'analisar planilha'. Eu comparo esse item com os outros e aponto se ele está "
+                "vendendo pouco. As causas mais comuns são preço alto para o mercado, pouca "
+                "divulgação, foto ou descrição fraca, falta de estoque e concorrência mais forte.")
+    if "venda" in texto or "vender" in texto:
+        return ("Para vender mais: identifique seu item mais vendido e o menos vendido, "
+                "divulgue as qualidades do item fraco, monte um combo com o item forte e "
+                "acompanhe o resultado na planilha. Se quiser, diga 'analisar planilha'.")
+    return None
+
+
+def _numero(valor):
+    if valor is None:
+        return 0.0
+    if isinstance(valor, (int, float)):
+        return float(valor)
+    texto = str(valor).strip().replace("R$", "").replace(" ", "")
+    if "," in texto:
+        texto = texto.replace(".", "").replace(",", ".")
+    try:
+        return float(texto)
+    except ValueError:
+        return 0.0
+
+
+def _ler_planilha(caminho):
+    extensao = os.path.splitext(caminho)[1].lower()
+    if extensao in (".xlsx", ".xlsm"):
+        try:
+            from openpyxl import load_workbook
+        except ImportError:
+            raise ValueError("Para ler Excel (.xlsx), instale o pacote openpyxl ou exporte a planilha em CSV.")
+        planilha = load_workbook(caminho, read_only=True, data_only=True).active
+        linhas = list(planilha.iter_rows(values_only=True))
+        if not linhas:
+            return []
+        cabecalhos = [str(c).strip() if c is not None else "" for c in linhas[0]]
+        return [dict(zip(cabecalhos, linha)) for linha in linhas[1:] if any(v is not None for v in linha)]
+    with open(caminho, "r", encoding="utf-8-sig", newline="") as arquivo:
+        amostra = arquivo.read(4096)
+        arquivo.seek(0)
+        try:
+            dialeto = csv.Sniffer().sniff(amostra, delimiters=";,\t")
+        except csv.Error:
+            dialeto = csv.excel
+        return list(csv.DictReader(arquivo, dialect=dialeto))
+
+
+def analisar_vendas(registros):
+    totais = defaultdict(lambda: {"quantidade": 0.0, "receita": 0.0})
+    for registro in registros:
+        dados = {_normalizar_texto(chave): valor for chave, valor in registro.items() if chave}
+        item = next((dados[c] for c in ("produto", "item", "nome", "descricao", "mercadoria") if dados.get(c)), None)
+        if item is None:
+            continue
+        quantidade = _numero(next((dados[c] for c in ("quantidade", "qtd", "vendas", "unidades", "quantidade vendida") if c in dados), 1))
+        if any(c in dados for c in ("receita", "faturamento", "valor total", "total")):
+            receita = _numero(next(dados[c] for c in ("receita", "faturamento", "valor total", "total") if c in dados))
+        elif any(c in dados for c in ("preco", "valor", "preco unitario", "valor unitario")):
+            receita = quantidade * _numero(next(dados[c] for c in ("preco", "valor", "preco unitario", "valor unitario") if c in dados))
+        else:
+            receita = 0.0
+        totais[str(item).strip()]["quantidade"] += quantidade
+        totais[str(item).strip()]["receita"] += receita
+    if not totais:
+        return ("Não encontrei itens na planilha. Confira se ela tem colunas como "
+                "produto/item, quantidade/vendas e valor/preço.")
+    ordenados = sorted(totais.items(), key=lambda par: par[1]["quantidade"])
+    menor_nome, menor = ordenados[0]
+    maior_nome, maior = ordenados[-1]
+    total_qtd = sum(v["quantidade"] for v in totais.values())
+    total_receita = sum(v["receita"] for v in totais.values())
+    participacao = (menor["quantidade"] / total_qtd * 100) if total_qtd else 0
+    linhas = [
+        f"Analisei {len(totais)} item(ns), com {total_qtd:.0f} venda(s) no total.",
+        f"O item menos vendido é {menor_nome}, com {menor['quantidade']:.0f} venda(s) "
+        f"({participacao:.1f}% do total).",
+        f"O item mais vendido é {maior_nome}, com {maior['quantidade']:.0f} venda(s).",
+    ]
+    if total_receita:
+        receita_formatada = f"{total_receita:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        linhas.append(f"A receita total da planilha é R$ {receita_formatada}.")
+    linhas.append(
+        f"Para melhorar as vendas de {menor_nome}: divulgue as qualidades dele, "
+        f"coloque ele em destaque, monte um combo com {maior_nome}, revise foto, "
+        "descrição, preço e estoque, e acompanhe se as vendas sobem na próxima planilha."
+    )
+    return " ".join(linhas)
+
+
+def analisar_planilha_interativa():
+    caminho = input("ATLAS: Envie o caminho da planilha CSV ou Excel exportada: ").strip().strip('"').strip("'")
+    if not caminho or not os.path.exists(caminho):
+        return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'analisar planilha'."
+    try:
+        return analisar_vendas(_ler_planilha(caminho))
+    except Exception as erro:
+        return f"Não consegui ler essa planilha. Detalhes: {erro}"
 
 
 import time

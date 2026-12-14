@@ -1,24 +1,39 @@
 {
-    "oi":[
-        "oi",
-        "olá",
-        "ola",
-        "opa",
-        "e ai",
-        "e aí",
-        "fala"
-      ],
-
-    "boa tarde":[
-                "boa tarde",
-                "boa tarde atlas",
-                "boa tarde ai"
-                 ],
-
-    "quem é você":[
-                  "quem e você",
-                  "quem e voce",
-                  "quem e vc",
-                  "qual e seu nome"
-                  ]
-    }
+  "oi": [
+    "oi",
+    "olá",
+    "ola",
+    "opa",
+    "e ai",
+    "e aí",
+    "fala"
+  ],
+  "boa tarde": [
+    "boa tarde",
+    "boa tarde atlas",
+    "boa tarde ai"
+  ],
+  "quem é você": [
+    "quem e você",
+    "quem e voce",
+    "quem e vc",
+    "qual e seu nome"
+  ],
+  "analisar planilha": [
+    "analisar planilha",
+    "analisa minha planilha",
+    "analisar vendas",
+    "ver item menos vendido",
+    "qual item vendeu menos"
+  ],
+  "fluxo de caixa": [
+    "fluxo de caixa",
+    "organizar o caixa",
+    "controlar o caixa"
+  ],
+  "o que voce faz": [
+    "o que voce faz",
+    "o que vc faz",
+    "para que voce serve"
+  ]
+}
