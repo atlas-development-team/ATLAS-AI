@@ -106,6 +106,7 @@ def mostrar_ajuda():
     print("- creditos")
     print("- analisar planilha")
     print("- comparar planilhas")
+    print("- lucro")
     print("- fluxo de caixa")
     print("- precificação")
     print("- marketing")
@@ -168,6 +169,9 @@ def pesquisar_internet(pergunta):
 
 def pesquisar_web(perguntar):
     texto = _normalizar_texto(perguntar)
+    if any(comando in texto for comando in ("analisar lucro", "lucro e margem", "margem de lucro")) or texto in ("lucro", "margem"):
+        print("ATLAS: ", analisar_lucro_interativo())
+        return True
     if any(comando in texto for comando in ("comparar planilhas", "comparar meses", "comparar vendas", "comparacao de vendas")):
         print("ATLAS: ", comparar_planilhas_interativo())
         return True
@@ -494,6 +498,62 @@ def comparar_planilhas_interativo():
         return comparar_vendas(_ler_planilha(caminho_antes), _ler_planilha(caminho_depois))
     except Exception as erro:
         return f"Não consegui ler uma das planilhas. Detalhes: {erro}"
+
+
+
+def analisar_lucro(registros):
+    totais = defaultdict(lambda: {"quantidade": 0.0, "receita": 0.0, "custo": 0.0, "tem_custo": False})
+    for registro in registros:
+        dados = {_normalizar_texto(chave): valor for chave, valor in registro.items() if chave}
+        item = next((dados[c] for c in ("produto", "item", "nome", "descricao", "mercadoria") if dados.get(c)), None)
+        if item is None:
+            continue
+        quantidade = _numero(next((dados[c] for c in ("quantidade", "qtd", "vendas", "unidades", "quantidade vendida") if c in dados), 1))
+        if any(c in dados for c in ("receita", "faturamento", "valor total", "total")):
+            receita = _numero(next(dados[c] for c in ("receita", "faturamento", "valor total", "total") if c in dados))
+        elif any(c in dados for c in ("preco", "valor", "preco unitario", "valor unitario")):
+            receita = quantidade * _numero(next(dados[c] for c in ("preco", "valor", "preco unitario", "valor unitario") if c in dados))
+        else:
+            receita = 0.0
+        custo = 0.0
+        tem_custo = any(c in dados for c in ("custo", "custo unitario", "custo total", "preco de custo"))
+        if tem_custo:
+            valor_custo = _numero(next(dados[c] for c in ("custo", "custo unitario", "custo total", "preco de custo") if c in dados))
+            custo = valor_custo if "custo total" in dados else quantidade * valor_custo
+        dados_item = totais[str(item).strip()]
+        dados_item["quantidade"] += quantidade
+        dados_item["receita"] += receita
+        dados_item["custo"] += custo
+        dados_item["tem_custo"] = dados_item["tem_custo"] or tem_custo
+    if not totais:
+        return "Não encontrei itens na planilha. Confira as colunas produto/item, quantidade/vendas, valor/preço e custo."
+    if not any(v["tem_custo"] for v in totais.values()):
+        return ("Para calcular lucro e margem, sua planilha precisa de uma coluna de custo por item, "
+                "por exemplo: produto;quantidade;valor;custo. Adicione o custo e tente de novo dizendo 'lucro'.")
+    fmt = lambda v: f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    linhas = ["Lucro e margem por item:"]
+    for item, v in sorted(totais.items(), key=lambda par: par[1]["receita"] - par[1]["custo"], reverse=True):
+        lucro = v["receita"] - v["custo"]
+        margem = (lucro / v["receita"] * 100) if v["receita"] else 0
+        linhas.append(f"- {item}: receita R$ {fmt(v['receita'])}, custo R$ {fmt(v['custo'])}, lucro R$ {fmt(lucro)} (margem de {margem:.1f}%)")
+    receita_total = sum(v["receita"] for v in totais.values())
+    custo_total = sum(v["custo"] for v in totais.values())
+    lucro_total = receita_total - custo_total
+    margem_total = (lucro_total / receita_total * 100) if receita_total else 0
+    linhas.append(f"Total: receita R$ {fmt(receita_total)}, custo R$ {fmt(custo_total)}, lucro R$ {fmt(lucro_total)} (margem de {margem_total:.1f}%).")
+    pior = min(totais.items(), key=lambda par: ((par[1]["receita"] - par[1]["custo"]) / par[1]["receita"]) if par[1]["receita"] else 0)
+    linhas.append(f"A menor margem é de {pior[0]}. Vale revisar o custo com fornecedor, o preço de venda e os descontos desse item.")
+    return "\n".join(linhas)
+
+
+def analisar_lucro_interativo():
+    caminho = input("ATLAS: Envie o caminho da planilha com produto, quantidade, valor e custo: ").strip().strip('"').strip("'")
+    if not caminho or not os.path.exists(caminho):
+        return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'lucro'."
+    try:
+        return analisar_lucro(_ler_planilha(caminho))
+    except Exception as erro:
+        return f"Não consegui ler essa planilha. Detalhes: {erro}"
 
 
 def analisar_planilha_interativa():
