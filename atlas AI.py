@@ -116,6 +116,7 @@ def mostrar_ajuda():
     print("- contas")
     print("- relatorio")
     print("- clientes")
+    print("- respostas")
     print("- fluxo de caixa")
     print("- precificação")
     print("- marketing")
@@ -178,6 +179,9 @@ def pesquisar_internet(pergunta):
 
 def pesquisar_web(perguntar):
     texto = _normalizar_texto(perguntar)
+    if any(comando in texto for comando in ("responder cliente", "resposta para cliente")) or texto == "respostas":
+        print("ATLAS: ", sugerir_resposta_interativo())
+        return True
     if any(comando in texto for comando in ("historico de clientes", "analisar clientes")) or texto == "clientes":
         print("ATLAS: ", analisar_clientes_interativo())
         return True
@@ -917,6 +921,36 @@ def analisar_clientes_interativo():
         return analisar_clientes(_ler_planilha(caminho))
     except Exception as erro:
         return f"Não consegui ler essa planilha. Detalhes: {erro}"
+
+
+
+RESPOSTAS_CLIENTES = [
+    (("preco", "valor", "quanto custa", "quanto e"), "Olá! Obrigado pelo contato 😊 O valor é R$ [preço]. Quer que eu reserve um para você?"),
+    (("entrega", "entregam", "frete", "prazo"), "Olá! Entregamos sim 🚚 O prazo é de [prazo] e o frete fica em R$ [frete]. Me passa seu endereço que confirmo certinho."),
+    (("desconto", "promocao", "mais barato"), "Olá! Consigo fazer [desconto]% de desconto para pagamento no Pix 😊 Assim sai por R$ [valor final]. Fechamos?"),
+    (("pix", "cartao", "pagamento", "parcel"), "Olá! Aceitamos Pix, cartão de crédito e débito 💳 No Pix tem desconto, e no cartão parcelamos em até [parcelas]x."),
+    (("troca", "devolver", "devolucao", "defeito"), "Olá! Sinto muito pelo transtorno 🙏 Fazemos a troca em até [dias] dias. Me manda uma foto do produto e seu pedido que já resolvo para você."),
+    (("horario", "aberto", "funcionamento", "abre"), "Olá! Funcionamos de [dias], das [horário inicial] às [horário final] 😊 Posso ajudar em mais alguma coisa?"),
+    (("estoque", "tem disponivel", "disponivel", "ainda tem"), "Olá! Temos disponível sim ✅ Quer que eu separe um para você? É só confirmar o tamanho/modelo."),
+    (("endereco", "onde fica", "localizacao"), "Olá! Estamos em [endereço] 📍 Quer que eu te mande a localização?"),
+]
+
+
+def sugerir_resposta(pergunta):
+    texto = _normalizar_texto(pergunta)
+    for palavras, resposta in RESPOSTAS_CLIENTES:
+        if any(palavra in texto for palavra in palavras):
+            return "Resposta pronta para copiar e enviar:\n\n" + resposta + "\n\nTroque os trechos entre [colchetes] pelos dados da sua empresa."
+    return ("Resposta pronta para copiar e enviar:\n\n"
+            "Olá! Obrigado pelo contato 😊 Já vou verificar isso para você e te respondo em instantes.\n\n"
+            "Se quiser, cole outra pergunta do cliente dizendo 'respostas' de novo.")
+
+
+def sugerir_resposta_interativo():
+    pergunta = input("ATLAS: Cole a pergunta do cliente: ").strip()
+    if not pergunta:
+        return "Não recebi a pergunta. Tente de novo dizendo 'respostas' e cole a mensagem do cliente."
+    return sugerir_resposta(pergunta)
 
 
 def analisar_planilha_interativa():

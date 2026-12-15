@@ -59,6 +59,16 @@ python "atlas AI.py"
 | Comando | Para que serve |
 | --- | --- |
 | `analisar planilha` | Analisa uma planilha de vendas CSV ou Excel |
+| `comparar planilhas` | Compara dois meses de vendas e mostra o que subiu ou caiu |
+| `lucro` | Calcula lucro e margem por item usando a coluna de custo |
+| `alerta de estoque` | Avisa item zerado, abaixo do mínimo ou parado |
+| `ranking` | Mostra os mais e menos vendidos e a participação na receita |
+| `promocao` | Sugere combo do item fraco com o item forte |
+| `previsao` | Estima as vendas do próximo mês pelo histórico |
+| `contas` | Resume contas a pagar e receber, vencidas e próximas |
+| `relatorio` | Gera relatório pronto para copiar e compartilhar |
+| `clientes` | Mostra quem mais compra e quem sumiu |
+| `respostas` | Sugere resposta pronta para a pergunta do cliente |
 | `fluxo de caixa` | Orientações para organizar entradas e saídas |
 | `precificação` | Ajuda a formar preço sem perder margem |
 | `marketing` | Ideias práticas para divulgar produtos e serviços |
@@ -103,8 +113,6 @@ ATLAS-AI/
 │   └── LICENSE                          # licença do projeto
 ├── versao-antiga/
 │   └── main.py                          # versão anterior
-├── site/
-│   └── index.html                       # visual do ATLAS, estilo chat
 └── assets/
     └── atlas-banner.svg                 # identidade visual do projeto
 ```
