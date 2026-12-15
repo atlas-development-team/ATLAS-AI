@@ -114,6 +114,7 @@ def mostrar_ajuda():
     print("- promocao")
     print("- previsao")
     print("- contas")
+    print("- relatorio")
     print("- fluxo de caixa")
     print("- precificação")
     print("- marketing")
@@ -176,6 +177,9 @@ def pesquisar_internet(pergunta):
 
 def pesquisar_web(perguntar):
     texto = _normalizar_texto(perguntar)
+    if any(comando in texto for comando in ("gerar relatorio", "relatorio de vendas")) or texto == "relatorio":
+        print("ATLAS: ", gerar_relatorio_interativo())
+        return True
     if any(comando in texto for comando in ("contas a pagar", "contas a receber")) or texto == "contas":
         print("ATLAS: ", analisar_contas_interativo())
         return True
@@ -819,6 +823,52 @@ def analisar_contas_interativo():
         return analisar_contas(_ler_planilha(caminho))
     except Exception as erro:
         return f"Não consegui ler essa planilha. Detalhes: {erro}"
+
+
+
+def gerar_relatorio(registros):
+    totais = _totais_por_item(registros)
+    if not totais:
+        return None
+    ordenados = sorted(totais.items(), key=lambda par: par[1]["quantidade"], reverse=True)
+    total_qtd = sum(v["quantidade"] for v in totais.values())
+    total_receita = sum(v["receita"] for v in totais.values())
+    fmt = lambda v: f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    linhas = [
+        "📊 RELATÓRIO ATLAS AI",
+        f"Gerado em {date.today().strftime('%d/%m/%Y')}",
+        "",
+        f"Itens analisados: {len(ordenados)}",
+        f"Vendas no total: {total_qtd:.0f}",
+        f"Receita total: R$ {fmt(total_receita)}",
+        "",
+        "🏆 Mais vendidos:",
+    ]
+    linhas.extend(f"{i + 1}. {item} — {v['quantidade']:.0f} vendas, R$ {fmt(v['receita'])}" for i, (item, v) in enumerate(ordenados[:5]))
+    linhas.append("")
+    linhas.append("📉 Menos vendidos:")
+    linhas.extend(f"{len(ordenados) - i}. {item} — {v['quantidade']:.0f} vendas, R$ {fmt(v['receita'])}" for i, (item, v) in enumerate(reversed(ordenados[-5:])))
+    linhas.append("")
+    linhas.append(f"🎯 Foco da semana: melhorar as vendas de {ordenados[-1][0]}, divulgando as qualidades dele e montando um combo com {ordenados[0][0]}.")
+    linhas.append("")
+    linhas.append("— ATLAS AI, suporte inteligente para empresas e PJ")
+    return "\n".join(linhas)
+
+
+def gerar_relatorio_interativo():
+    caminho = input("ATLAS: Envie o caminho da planilha de vendas: ").strip().strip('"').strip("'")
+    if not caminho or not os.path.exists(caminho):
+        return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'relatorio'."
+    try:
+        relatorio = gerar_relatorio(_ler_planilha(caminho))
+    except Exception as erro:
+        return f"Não consegui ler essa planilha. Detalhes: {erro}"
+    if not relatorio:
+        return "Não encontrei itens na planilha. Confira as colunas produto/item, quantidade/vendas e valor/preço."
+    nome_arquivo = f"relatorio-atlas-{date.today().strftime('%Y-%m-%d')}.txt"
+    with open(nome_arquivo, "w", encoding="utf-8") as arquivo:
+        arquivo.write(relatorio)
+    return f"Relatório pronto e salvo em {nome_arquivo}, pronto para copiar e compartilhar:\n\n{relatorio}"
 
 
 def analisar_planilha_interativa():
