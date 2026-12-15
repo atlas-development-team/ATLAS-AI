@@ -110,6 +110,7 @@ def mostrar_ajuda():
     print("- alerta de estoque")
     print("- ranking")
     print("- promocao")
+    print("- previsao")
     print("- fluxo de caixa")
     print("- precificação")
     print("- marketing")
@@ -172,6 +173,9 @@ def pesquisar_internet(pergunta):
 
 def pesquisar_web(perguntar):
     texto = _normalizar_texto(perguntar)
+    if any(comando in texto for comando in ("previsao de vendas", "prever vendas")) or texto == "previsao":
+        print("ATLAS: ", prever_vendas_interativo())
+        return True
     if any(comando in texto for comando in ("promocao inteligente", "sugerir promocao", "ideia de promocao")) or texto == "promocao":
         print("ATLAS: ", sugerir_promocao_interativo())
         return True
@@ -677,6 +681,60 @@ def sugerir_promocao_interativo():
         return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'promocao'."
     try:
         return sugerir_promocao(_ler_planilha(caminho))
+    except Exception as erro:
+        return f"Não consegui ler essa planilha. Detalhes: {erro}"
+
+
+
+def _prever_proximo(valores):
+    n = len(valores)
+    media_x = (n - 1) / 2
+    media_y = sum(valores) / n
+    denominador = sum((x - media_x) ** 2 for x in range(n))
+    inclinacao = sum((x - media_x) * (y - media_y) for x, y in enumerate(valores)) / denominador if denominador else 0
+    return max(0.0, media_y + inclinacao * (n - media_x)), inclinacao
+
+
+def prever_vendas(registros):
+    meses = []
+    vendas = []
+    receitas = []
+    for registro in registros:
+        dados = {_normalizar_texto(chave): valor for chave, valor in registro.items() if chave}
+        if not any(c in dados for c in ("mes", "periodo", "data")):
+            continue
+        meses.append(str(next(dados[c] for c in ("mes", "periodo", "data") if c in dados)))
+        vendas.append(_numero(next((dados[c] for c in ("vendas", "quantidade", "quantidade vendida") if c in dados), 0)))
+        receitas.append(_numero(next((dados[c] for c in ("receita", "faturamento", "valor", "total") if c in dados), 0)))
+    if len(vendas) < 3:
+        return ("Para prever as vendas, preciso de uma planilha com pelo menos 3 meses de histórico, "
+                "por exemplo: mes;vendas;receita. Quanto mais meses, melhor a previsão.")
+    previsao_vendas, tendencia = _prever_proximo(vendas)
+    fmt = lambda v: f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    linhas = [
+        f"Previsão de vendas com base em {len(vendas)} meses ({meses[0]} a {meses[-1]}):",
+        f"- Último mês: {vendas[-1]:.0f} venda(s).",
+        f"- Previsão para o próximo mês: cerca de {previsao_vendas:.0f} venda(s).",
+    ]
+    if any(receitas):
+        previsao_receita, _ = _prever_proximo(receitas)
+        linhas.append(f"- Receita prevista: cerca de R$ {fmt(previsao_receita)}.")
+    if tendencia > 0:
+        linhas.append("A tendência é de crescimento. Prepare estoque e atendimento para não perder venda.")
+    elif tendencia < 0:
+        linhas.append("A tendência é de queda. Vale reforçar divulgação e revisar os itens mais fracos com o comando 'ranking'.")
+    else:
+        linhas.append("A tendência está estável. Uma promoção inteligente pode ajudar a sair do lugar.")
+    linhas.append("É uma estimativa pela tendência dos meses anteriores, não uma garantia.")
+    return "\n".join(linhas)
+
+
+def prever_vendas_interativo():
+    caminho = input("ATLAS: Envie o caminho da planilha com o histórico de meses: ").strip().strip('"').strip("'")
+    if not caminho or not os.path.exists(caminho):
+        return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'previsao'."
+    try:
+        return prever_vendas(_ler_planilha(caminho))
     except Exception as erro:
         return f"Não consegui ler essa planilha. Detalhes: {erro}"
 
