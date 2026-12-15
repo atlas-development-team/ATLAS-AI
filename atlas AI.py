@@ -105,6 +105,7 @@ def mostrar_ajuda():
     print("- projeto")
     print("- creditos")
     print("- analisar planilha")
+    print("- comparar planilhas")
     print("- fluxo de caixa")
     print("- precificação")
     print("- marketing")
@@ -167,6 +168,9 @@ def pesquisar_internet(pergunta):
 
 def pesquisar_web(perguntar):
     texto = _normalizar_texto(perguntar)
+    if any(comando in texto for comando in ("comparar planilhas", "comparar meses", "comparar vendas", "comparacao de vendas")):
+        print("ATLAS: ", comparar_planilhas_interativo())
+        return True
     if any(comando in texto for comando in ("analisar planilha", "analise de vendas", "item menos vendido", "menos vendido", "planilha de vendas")):
         print("ATLAS: ", analisar_planilha_interativa())
         return True
@@ -424,6 +428,72 @@ def analisar_vendas(registros):
         "descrição, preço e estoque, e acompanhe se as vendas sobem na próxima planilha."
     )
     return " ".join(linhas)
+
+
+
+def _totais_por_item(registros):
+    totais = defaultdict(lambda: {"quantidade": 0.0, "receita": 0.0})
+    for registro in registros:
+        dados = {_normalizar_texto(chave): valor for chave, valor in registro.items() if chave}
+        item = next((dados[c] for c in ("produto", "item", "nome", "descricao", "mercadoria") if dados.get(c)), None)
+        if item is None:
+            continue
+        quantidade = _numero(next((dados[c] for c in ("quantidade", "qtd", "vendas", "unidades", "quantidade vendida") if c in dados), 1))
+        if any(c in dados for c in ("receita", "faturamento", "valor total", "total")):
+            receita = _numero(next(dados[c] for c in ("receita", "faturamento", "valor total", "total") if c in dados))
+        elif any(c in dados for c in ("preco", "valor", "preco unitario", "valor unitario")):
+            receita = quantidade * _numero(next(dados[c] for c in ("preco", "valor", "preco unitario", "valor unitario") if c in dados))
+        else:
+            receita = 0.0
+        totais[str(item).strip()]["quantidade"] += quantidade
+        totais[str(item).strip()]["receita"] += receita
+    return dict(totais)
+
+
+def _variacao(antes, depois):
+    if antes == 0:
+        return "novo" if depois else "0%"
+    return f"{(depois - antes) / antes * 100:+.1f}%"
+
+
+def comparar_vendas(registros_antes, registros_depois):
+    antes = _totais_por_item(registros_antes)
+    depois = _totais_por_item(registros_depois)
+    if not antes or not depois:
+        return "Não encontrei itens em uma das planilhas. Confira as colunas produto/item, quantidade/vendas e valor/preço."
+    itens = sorted(set(antes) | set(depois))
+    linhas = ["Comparando os dois meses:"]
+    for item in itens:
+        q_antes = antes.get(item, {}).get("quantidade", 0)
+        q_depois = depois.get(item, {}).get("quantidade", 0)
+        linhas.append(f"- {item}: {q_antes:.0f} -> {q_depois:.0f} venda(s) ({_variacao(q_antes, q_depois)})")
+    total_antes = sum(v["quantidade"] for v in antes.values())
+    total_depois = sum(v["quantidade"] for v in depois.values())
+    receita_antes = sum(v["receita"] for v in antes.values())
+    receita_depois = sum(v["receita"] for v in depois.values())
+    linhas.append(f"Total de vendas: {total_antes:.0f} -> {total_depois:.0f} ({_variacao(total_antes, total_depois)}).")
+    if receita_antes or receita_depois:
+        fmt = lambda v: f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        linhas.append(f"Receita: R$ {fmt(receita_antes)} -> R$ {fmt(receita_depois)} ({_variacao(receita_antes, receita_depois)}).")
+    quedas = [i for i in itens if depois.get(i, {}).get("quantidade", 0) < antes.get(i, {}).get("quantidade", 0)]
+    if quedas:
+        pior = min(quedas, key=lambda i: depois.get(i, {}).get("quantidade", 0) - antes.get(i, {}).get("quantidade", 0))
+        linhas.append(f"Quem mais precisa de atenção é {pior}: divulgue as qualidades dele, revise preço, foto, descrição e estoque, e monte um combo com um item que cresceu.")
+    else:
+        linhas.append("Nenhum item caiu de um mês para o outro. Continue divulgando o que está crescendo.")
+    return "\n".join(linhas)
+
+
+def comparar_planilhas_interativo():
+    caminho_antes = input("ATLAS: Envie o caminho da planilha do mês anterior: ").strip().strip('"').strip("'")
+    caminho_depois = input("ATLAS: Agora envie o caminho da planilha do mês atual: ").strip().strip('"').strip("'")
+    for caminho in (caminho_antes, caminho_depois):
+        if not caminho or not os.path.exists(caminho):
+            return "Não encontrei um dos arquivos. Confira os caminhos das planilhas e tente de novo dizendo 'comparar planilhas'."
+    try:
+        return comparar_vendas(_ler_planilha(caminho_antes), _ler_planilha(caminho_depois))
+    except Exception as erro:
+        return f"Não consegui ler uma das planilhas. Detalhes: {erro}"
 
 
 def analisar_planilha_interativa():
