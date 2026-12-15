@@ -238,7 +238,7 @@ function abrirLogin(){document.getElementById('loginPage').classList.add('open')
 function fecharLogin(){document.getElementById('loginPage').classList.remove('open')}
 function erroLogin(msg){const e=document.getElementById('loginError');e.textContent=msg;e.style.display='block'}
 function limparErroLogin(){const e=document.getElementById('loginError');e.textContent='';e.style.display='none'}
-const ATLAS_API_URL=(localStorage.getItem('atlasApiUrl')||'http://localhost:8787').replace(/\/$/,'');
+const ATLAS_API_URL=(localStorage.getItem('atlasApiUrl')||'https://atlas-ai-servidor.onrender.com').replace(/\/$/,'');
 function tokenConta(){return localStorage.getItem('atlasToken')||''}
 async function apiAtlas(caminho,opcoes={}){
   const r=await fetch(ATLAS_API_URL+caminho,{...opcoes,headers:{'Content-Type':'application/json',...(tokenConta()?{Authorization:'Bearer '+tokenConta()}:{})}});
