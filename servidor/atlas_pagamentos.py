@@ -40,6 +40,8 @@ PLANOS = {
 DB = os.environ.get("ATLAS_DB", "atlas.db")
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 SITE_URL = os.environ.get("ATLAS_SITE_URL", "http://localhost:8000").rstrip("/")
+BANCO_MODO = "sqlite"
+_NEON_FALHOU = False
 
 
 class Resultado:
@@ -90,11 +92,28 @@ class Conexao:
 
 
 def db():
-    if DATABASE_URL:
+    global BANCO_MODO, _NEON_FALHOU
+    if DATABASE_URL and not _NEON_FALHOU:
+        try:
+            return _db_postgres()
+        except Exception:
+            # DATABASE_URL errada/incompleta não pode derrubar o deploy:
+            # sobe em SQLite temporário e avisa no /health. Contas nesse
+            # modo apagam ao reiniciar; corrigir o Neon continua necessário.
+            _NEON_FALHOU = True
+            BANCO_MODO = "sqlite-temporario-neon-recusou"
+            print("AVISO: Neon recusou a conexão; usando SQLite temporário.", flush=True)
+    BANCO_MODO = BANCO_MODO if DATABASE_URL else "sqlite"
+    return _db_sqlite()
+
+
+def _db_postgres():
+    global BANCO_MODO
+    if True:
         import psycopg
         from psycopg.rows import dict_row
 
-        conn = Conexao(psycopg.connect(DATABASE_URL, row_factory=dict_row), postgres=True)
+        conn = Conexao(psycopg.connect(DATABASE_URL, connect_timeout=10, row_factory=dict_row), postgres=True)
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS usuarios (
@@ -120,8 +139,11 @@ def db():
             """
         )
         conn.commit()
+        BANCO_MODO = "neon"
         return conn
 
+
+def _db_sqlite():
     conn = sqlite3.connect(DB)
     conn.row_factory = sqlite3.Row
     conn.execute(
@@ -276,7 +298,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            return self.responder(200, {"ok": True, "servico": "atlas-pagamentos"})
+            return self.responder(200, {"ok": True, "servico": "atlas-pagamentos", "banco": BANCO_MODO})
         if self.path == "/api/me":
             conn = db()
             usuario = usuario_por_token(conn, self.token())
