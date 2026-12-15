@@ -108,6 +108,7 @@ def mostrar_ajuda():
     print("- comparar planilhas")
     print("- lucro")
     print("- alerta de estoque")
+    print("- ranking")
     print("- fluxo de caixa")
     print("- precificação")
     print("- marketing")
@@ -170,6 +171,9 @@ def pesquisar_internet(pergunta):
 
 def pesquisar_web(perguntar):
     texto = _normalizar_texto(perguntar)
+    if any(comando in texto for comando in ("ranking de produtos", "ranking completo")) or texto == "ranking":
+        print("ATLAS: ", ranking_produtos_interativo())
+        return True
     if any(comando in texto for comando in ("alerta de estoque", "analisar estoque", "estoque baixo", "repor estoque")):
         print("ATLAS: ", analisar_estoque_interativo())
         return True
@@ -601,6 +605,39 @@ def analisar_estoque_interativo():
         return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'alerta de estoque'."
     try:
         return analisar_estoque(_ler_planilha(caminho))
+    except Exception as erro:
+        return f"Não consegui ler essa planilha. Detalhes: {erro}"
+
+
+
+def ranking_produtos(registros):
+    totais = _totais_por_item(registros)
+    if not totais:
+        return "Não encontrei itens na planilha. Confira as colunas produto/item, quantidade/vendas e valor/preço."
+    ordenados = sorted(totais.items(), key=lambda par: par[1]["quantidade"], reverse=True)
+    total_qtd = sum(v["quantidade"] for v in totais.values())
+    total_receita = sum(v["receita"] for v in totais.values())
+    fmt = lambda v: f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    def linha(posicao, item, v):
+        participacao = (v["receita"] / total_receita * 100) if total_receita else 0
+        return f"{posicao}. {item}: {v['quantidade']:.0f} venda(s), receita R$ {fmt(v['receita'])} ({participacao:.1f}% da receita)"
+    linhas = [f"Ranking de produtos ({len(ordenados)} itens, {total_qtd:.0f} vendas, receita de R$ {fmt(total_receita)}):", "", "🏆 Mais vendidos:"]
+    linhas.extend(linha(i + 1, item, v) for i, (item, v) in enumerate(ordenados[:5]))
+    linhas.append("")
+    linhas.append("📉 Menos vendidos:")
+    piores = list(reversed(ordenados[-5:]))
+    linhas.extend(linha(len(ordenados) - i, item, v) for i, (item, v) in enumerate(piores))
+    linhas.append("")
+    linhas.append(f"O campeão é {ordenados[0][0]}. Quem mais precisa de atenção é {ordenados[-1][0]}: divulgue as qualidades dele e monte um combo com {ordenados[0][0]}.")
+    return "\n".join(linhas)
+
+
+def ranking_produtos_interativo():
+    caminho = input("ATLAS: Envie o caminho da planilha de vendas: ").strip().strip('"').strip("'")
+    if not caminho or not os.path.exists(caminho):
+        return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'ranking'."
+    try:
+        return ranking_produtos(_ler_planilha(caminho))
     except Exception as erro:
         return f"Não consegui ler essa planilha. Detalhes: {erro}"
 
