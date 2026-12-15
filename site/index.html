@@ -67,6 +67,7 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:white;resize:non
 </main>
 <script>
 const chat=document.getElementById('chat'), input=document.getElementById('input');
+let fluxo=null;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 function add(texto,quem='atlas'){
   document.getElementById('welcome')?.remove();
@@ -88,15 +89,39 @@ function orientacao(t){
   if(t.includes('venda')||t.includes('vender'))return "Para vender mais: identifique seu item mais vendido e o menos vendido, divulgue as qualidades do item fraco, monte um combo com o item forte e acompanhe o resultado na planilha. Toque no + para enviar sua planilha.";
   return null;
 }
+
+function tratarFluxo(texto){
+  const t=norm(texto);
+  if(fluxo.tipo==='cadastro'){
+    if(fluxo.etapa==='nome'){fluxo.dados.nome=texto;fluxo.etapa='idade';return responder('digite sua idade:')}
+    if(fluxo.etapa==='idade'){
+      const idade=parseInt(texto,10);
+      if(isNaN(idade))return responder('Idade inválida. digite sua idade:');
+      fluxo.dados.idade=idade;fluxo.etapa='cidade';return responder('digite sua cidade:');
+    }
+    if(fluxo.etapa==='cidade'){
+      fluxo.dados.cidade=texto;
+      const {nome,idade,cidade}=fluxo.dados;
+      if(idade>=18){fluxo.etapa='projeto';return responder(`seu cadastro foi realizado com sucesso!\n\nOlá, ${nome}!\nvocê tem ${idade} anos!\nvocê é maior de idade\nseja bem-vindo ao projeto ATLAS AI.\n\nvocê deseja saber mais sobre o projeto (s/n)`)}
+      fluxo=null;
+      return responder(`seu cadastro foi realizado com sucesso!\n\nOlá, ${nome}!\nvocê tem ${idade} anos!\nvocê e menor de idade\ncontinue estudando, pois a programação abre muitas portas pra vida\nvocê mora em ${cidade}!`);
+    }
+    if(fluxo.etapa==='projeto'){
+      fluxo=null;
+      return responder(t==='s'?'O projeto ATLAS ainda esta em desenvolvimento mas agradecemos sua visita\num dia este programa ajudará empresas a analisar seus dados.':'agradecemos sua visita');
+    }
+  }
+}
 function enviar(){
   const texto=input.value.trim();if(!texto)return;input.value='';add(texto,'user');
+  if(fluxo)return tratarFluxo(texto);
   const t=norm(texto);
   if(t.includes('analisar planilha')||t.includes('item menos vendido'))return responder("Envie sua planilha de vendas em CSV ou Excel tocando no botão + aqui embaixo.\n\nEu identifico o item menos vendido, o mais vendido, a receita total e sugiro como melhorar.");
   if(t==='/ajuda'||t==='ajuda')return responder("Você pode me pedir:\n\n• analisar planilha\n• fluxo de caixa\n• precificação\n• marketing\n• estoque\n• cadastro\n• projeto\n• creditos\n• sair\n\nSou uma IA de suporte a empresas e PJ.");
   if(t==='/versao'||t==='versao')return responder("ATLAS AI\nversão: 1.5 alpha\n\nNovidades:\n• suporte a empresas e PJ\n• análise de planilha de vendas\n• pesquisa limitada a sites que ajudam empresas\n• orientações de vendas, caixa, estoque e marketing");
   if(t.includes('creditos'))return responder("Créditos do ATLAS AI\n\ndesenvolvedor: kauã gabriel\nassistente de desenvolvimento: chatgpt\nauxiliar de desenvolvimento: vinicios gomes");
   if(t.includes('projeto'))return responder("O projeto ATLAS AI ainda está em desenvolvimento e foi criado para ajudar empresas a analisar seus dados, entender as vendas e tomar decisões melhores.");
-  if(t.includes('cadastro'))return responder("Entendido, vamos iniciar seu cadastro. Por enquanto, nesta versão visual, me diga seu nome, idade e cidade.");
+  if(t.includes('cadastro')){fluxo={tipo:'cadastro',etapa:'nome',dados:{}};return responder('entendido, vamos iniciar seu cadastro\nAS informações solocitadas serão utilizadas apenas durante esta execução do programa.\n\nquando estiver pronto, responda as perguntas abaixo\n\ndigite seu nome:')}
   if(t.includes('sair'))return responder("Foi um prazer conversar com você. Obrigado por utilizar o ATLAS AI. Espero encontrá-lo novamente na próxima sessão.");
   if(['oi','ola','opa','e ai','bom dia','boa tarde','boa noite'].includes(t))return responder("Olá! É um prazer falar com você. Como posso ajudar sua empresa hoje?");
   const o=orientacao(t);if(o)return responder(o);
