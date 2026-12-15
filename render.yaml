@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: atlas-ai-servidor
+    runtime: python
+    plan: free
+    rootDir: servidor
+    buildCommand: pip install -r requirements.txt
+    startCommand: python atlas_pagamentos.py
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: ATLAS_SITE_URL
+        value: https://atlas-development-team.github.io/ATLAS-AI/site/

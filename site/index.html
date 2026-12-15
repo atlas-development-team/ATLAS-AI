@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ATLAS AI — Suporte inteligente para empresas e PJ</title>
+
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#050d1a;--panel:#081426;--panel2:#0b1b31;--line:#17365c;--cyan:#22d3ee;--blue:#0ea5e9;--green:#34d399;--text:#e8f2ff;--muted:#94a9c4}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;overflow:hidden}
@@ -52,8 +54,35 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
 .icon{width:45px;height:45px;flex:0 0 45px;border-radius:50%;border:0;background:#142c4c;color:#bae6fd;font-size:21px;display:grid;place-items:center}
 .send{background:linear-gradient(135deg,#0284c7,#22d3ee);color:#fff}
 .hint{text-align:center;color:#6f87a1;font-size:12px;margin-top:10px}
+.pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:980px;margin:14px auto 6px}
+.priceCard{background:linear-gradient(160deg,#0c1f3a,#071426);border:1px solid #1c4169;border-radius:22px;padding:22px;position:relative}
+.priceCard.featured{border-color:var(--cyan);box-shadow:0 18px 42px #0284c733}
+.priceCard .tag{position:absolute;top:16px;right:16px;background:#082f49;color:#7dd3fc;border:1px solid #155e86;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800}
+.priceCard h3{margin:0 0 8px}.price{font-size:34px;font-weight:900}.price small{font-size:14px;color:var(--muted);font-weight:600}
+.priceCard ul{color:#b7c9de;line-height:1.75;padding-left:19px;margin:16px 0}.priceCard button{width:100%}
+.account{max-width:980px;margin:0 auto 14px;background:#081426d9;border:1px solid var(--line);border-radius:19px;padding:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.account b{margin-right:auto}.account input{background:#0b1b31;border:1px solid #24507e;color:#fff;border-radius:11px;padding:11px;min-width:190px}
+.planBadge{color:#7dd3fc;border:1px solid #155e86;background:#082f49;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 .mobileNav{display:none}
 @media(max-width:900px){aside{display:none}.hero{grid-template-columns:1fr}.status{display:none}#chat{padding:20px 15px}.composer{padding:11px}.heroText{padding:24px}.sectionTitle{display:block}.mobileNav{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:#050d1a}.mobileNav button{white-space:nowrap;background:#0b1b31;color:#dbeafe;border:1px solid #1e4a75;border-radius:999px;padding:8px 12px}}
+
+.loginPage{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 10%,#123d6b,transparent 35%),radial-gradient(circle at 85% 90%,#063f35,transparent 32%),#04101f}
+.loginPage.open{display:flex}
+.loginCard{width:min(430px,100%);background:#081426f2;border:1px solid #1d4b78;border-radius:26px;padding:30px;box-shadow:0 28px 80px #0009}
+.loginLogo{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.loginCard h1{font-size:30px;margin:14px 0 6px;letter-spacing:-.04em}
+.loginCard p{color:var(--muted);line-height:1.55;margin:0 0 20px}
+.loginField{display:grid;gap:7px;margin:13px 0;color:#c8dcf2;font-size:14px;font-weight:700}
+.loginField input{background:#0b1b31;border:1px solid #24507e;color:#fff;border-radius:13px;padding:14px;font-size:16px}
+.loginActions{display:grid;gap:10px;margin-top:18px}
+.loginActions button{padding:14px;border-radius:13px}
+.loginDivider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:20px 0;font-size:13px}
+.loginDivider:before,.loginDivider:after{content:"";height:1px;background:var(--line);flex:1}
+#googleLogin{display:flex;justify-content:center;min-height:44px}
+.loginError{display:none;background:#3a1020;border:1px solid #8f2447;color:#ffd7e2;border-radius:12px;padding:11px 13px;margin-top:14px}
+.loginBack{margin-top:18px;background:none;border:0;color:#9fc6ee;cursor:pointer;padding:6px}
+.loginPrivacy{font-size:13px;text-align:center;margin-top:14px!important}
+.topLogin{border:1px solid #24507e;background:#0b1b31;color:#fff;border-radius:999px;padding:9px 14px;cursor:pointer;font-weight:800}
 </style>
 </head>
 <body>
@@ -83,6 +112,7 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
   <nav class="nav">
     <button onclick="atalho('clientes')"><span class="ico">👥</span>Clientes</button>
     <button onclick="atalho('respostas')"><span class="ico">💬</span>Respostas</button>
+    <button onclick="atalho('planos')"><span class="ico">⭐</span>Planos</button>
     <button onclick="atalho('/ajuda')"><span class="ico">?</span>Ajuda</button>
   </nav>
   <div class="sidefoot">ATLAS v1.5 alpha<br>Atlas Development Team<br>Suporte inteligente para empresas e PJ</div>
@@ -90,7 +120,8 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
 
 <main>
   <header>
-    <div class="title"><b>ATLAS AI</b><span class="badge">v1.5 alpha</span></div>
+    <div class="title"><b>ATLAS AI</b><span class="badge">v1.5 alpha</span><button class="topLogin" id="topLoginBtn" onclick="abrirLogin()">Entrar</button>
+        <span class="planBadge" id="planBadge">Plano Grátis</span></div>
     <span class="status">Pronto para analisar sua empresa</span>
   </header>
   <nav class="mobileNav">
@@ -101,6 +132,7 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
     <button onclick="atalho('contas')">🧾 Contas</button>
     <button onclick="atalho('clientes')">👥 Clientes</button>
     <button onclick="atalho('respostas')">💬 Respostas</button>
+    <button onclick="atalho('planos')">⭐ Planos</button>
     <button onclick="atalho('/ajuda')">? Ajuda</button>
   </nav>
 
@@ -141,6 +173,30 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
         <button class="card" onclick="atalho('respostas')"><span class="ico">💬</span><b>Respostas</b><span>Resposta pronta para a pergunta do cliente.</span></button>
         <button class="card" onclick="atalho('meu item não tá vendendo bem')"><span class="ico">🔎</span><b>Item vendendo mal</b><span>Causas comuns e o próximo passo.</span></button>
       </div>
+      <div class="sectionTitle" style="margin-top:34px"><h2>Planos do ATLAS</h2><span>Comece grátis. Cresça quando a empresa crescer.</span></div>
+      <div class="account" id="accountBox">
+        <img id="accountPhoto" alt="Foto de perfil" style="width:42px;height:42px;border-radius:50%;display:none;object-fit:cover">
+        <b id="accountLabel">Entre para assinar e liberar seu plano automaticamente</b>
+        <button class="primary" onclick="abrirLogin()">Entrar ou criar conta</button>
+      </div>
+      <div class="pricing">
+        <div class="priceCard">
+          <h3>ATLAS Grátis</h3><div class="price">R$ 0</div>
+          <ul><li>Analisar planilha e comparar meses</li><li>Ranking e promoção inteligente</li><li>Alerta de estoque</li><li>Respostas para clientes</li><li>Até 15 análises por mês</li></ul>
+          <button class="secondary" onclick="atalho('planos')">Começar grátis</button>
+        </div>
+        <div class="priceCard featured">
+          <span class="tag">MAIS POPULAR</span>
+          <h3>ATLAS Plus</h3><div class="price">R$ 19,90<small>/mês</small></div>
+          <ul><li>Tudo do Grátis, sem limite</li><li>Lucro e margem por item</li><li>Relatório pronto pra compartilhar</li><li>Previsão de vendas</li><li>Ou R$ 199/ano</li></ul>
+          <button class="primary" onclick="assinar('plus')">Assinar Plus com Google Pay</button>
+        </div>
+        <div class="priceCard">
+          <h3>ATLAS Premium</h3><div class="price">R$ 49,90<small>/mês</small></div>
+          <ul><li>Tudo do Plus</li><li>Contas a pagar e receber</li><li>Clientes e histórico de compras</li><li>Alerta de cliente sumido</li><li>Ou R$ 499/ano</li></ul>
+          <button class="secondary" onclick="assinar('premium')">Assinar Premium com Google Pay</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -158,6 +214,92 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
 <script>
 const chat=document.getElementById('chat'), input=document.getElementById('input'), fileInput=document.getElementById('file');
 let fluxo=null, modoArquivo='analisar', primeiraPlanilha=null;
+const CHAVES_PLANOS={'ATLAS-PLUS-2026':'plus','ATLAS-PREMIUM-2026':'premium'};
+const NOMES_PLANOS={gratis:'Plano Grátis',plus:'Plano Plus',premium:'Plano Premium'};
+function estadoPlano(){try{return JSON.parse(localStorage.getItem('atlasPlano')||'{}')}catch(e){return{}}}
+function salvarEstadoPlano(e){try{localStorage.setItem('atlasPlano',JSON.stringify(e))}catch(err){} atualizarBadgePlano()}
+function planoAtual(){const e=estadoPlano();return ['gratis','plus','premium'].includes(e.plano)?e.plano:'gratis'}
+function atualizarBadgePlano(){const b=document.getElementById('planBadge');if(b)b.textContent=NOMES_PLANOS[planoAtual()]}
+function registrarAnalise(){const e=estadoPlano(),mes=new Date().toISOString().slice(0,7);if(e.mes!==mes){e.mes=mes;e.analises=0}e.analises=(e.analises||0)+1;e.plano=planoAtual();salvarEstadoPlano(e)}
+function verificarAcesso(comando){
+  const plano=planoAtual();
+  if(['contas','clientes'].includes(comando)&&plano!=='premium')return "Essa função é do ATLAS Premium (R$ 49,90/mês): contas, clientes, histórico de compras e cliente sumido.\nDigite 'planos' para ver os planos ou 'ativar' se você já tem uma chave Premium.";
+  if(['lucro','relatorio','previsao'].includes(comando)&&plano==='gratis')return "Essa função é do ATLAS Plus (R$ 19,90/mês): lucro e margem, relatório e previsão de vendas, sem limite de análises.\nDigite 'planos' para ver os planos ou 'ativar' se você já tem uma chave Plus.";
+  const e=estadoPlano(),mes=new Date().toISOString().slice(0,7),usadas=e.mes===mes?(e.analises||0):0;
+  if(plano==='gratis'&&usadas>=15)return "Você atingiu o limite de 15 análises do plano Grátis neste mês. No ATLAS Plus e no Premium as análises são ilimitadas. Digite 'planos' para conhecer.";
+  return null;
+}
+function mostrarPlanos(){
+  const e=estadoPlano(),mes=new Date().toISOString().slice(0,7),usadas=e.mes===mes?(e.analises||0):0;
+  return `Planos do ATLAS AI (seu plano atual: ${NOMES_PLANOS[planoAtual()]})\n\nATLAS Grátis — R$ 0\n• Analisar planilha, comparar meses, ranking, promoção, alerta de estoque e respostas\n• Até 15 análises por mês (você usou ${usadas} neste mês)\n\nATLAS Plus — R$ 19,90/mês ou R$ 199/ano\n• Tudo do Grátis, sem limite\n• Lucro e margem, relatório e previsão de vendas\n\nATLAS Premium — R$ 49,90/mês ou R$ 499/ano\n• Tudo do Plus\n• Contas, clientes, histórico e cliente sumido\n\nPara assinar, crie sua conta e toque em Assinar. Pagamento com Google Pay e liberação automática.`;
+}
+atualizarBadgePlano();
+function abrirLogin(){document.getElementById('loginPage').classList.add('open');setTimeout(iniciarLoginGoogle,100)}
+function fecharLogin(){document.getElementById('loginPage').classList.remove('open')}
+function erroLogin(msg){const e=document.getElementById('loginError');e.textContent=msg;e.style.display='block'}
+function limparErroLogin(){const e=document.getElementById('loginError');e.textContent='';e.style.display='none'}
+const ATLAS_API_URL=(localStorage.getItem('atlasApiUrl')||'http://localhost:8787').replace(/\/$/,'');
+function tokenConta(){return localStorage.getItem('atlasToken')||''}
+async function apiAtlas(caminho,opcoes={}){
+  const r=await fetch(ATLAS_API_URL+caminho,{...opcoes,headers:{'Content-Type':'application/json',...(tokenConta()?{Authorization:'Bearer '+tokenConta()}:{})}});
+  const dados=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(dados.erro||'Não consegui falar com o servidor do ATLAS.');
+  return dados;
+}
+function salvarConta(dados){
+  if(dados.token)localStorage.setItem('atlasToken',dados.token);
+  const e=estadoPlano();e.plano=dados.plano||'gratis';e.email=dados.email;salvarEstadoPlano(e);
+  if(dados.foto)localStorage.setItem('atlasFoto',dados.foto);
+  const label=document.getElementById('accountLabel');
+  if(label&&dados.email)label.textContent='Conta: '+dados.email+' • '+NOMES_PLANOS[e.plano];
+  const topBtn=document.getElementById('topLoginBtn');if(topBtn&&dados.email)topBtn.textContent='Minha conta';
+  const foto=document.getElementById('accountPhoto'),fotoSalva=dados.foto||localStorage.getItem('atlasFoto');
+  if(foto&&fotoSalva){foto.src=fotoSalva;foto.style.display='block'}
+}
+async function criarConta(){
+  try{
+    const email=document.getElementById('accountEmail').value.trim(),senha=document.getElementById('accountPassword').value;
+    salvarConta(await apiAtlas('/api/cadastro',{method:'POST',body:JSON.stringify({email,senha})}));
+    fecharLogin();responder('Conta criada. Agora você já pode assinar Plus ou Premium.');
+  }catch(err){erroLogin(err.message)}
+}
+async function entrarConta(){
+  try{
+    const email=document.getElementById('accountEmail').value.trim(),senha=document.getElementById('accountPassword').value;
+    const dados=await apiAtlas('/api/login',{method:'POST',body:JSON.stringify({email,senha})});
+    salvarConta(dados);fecharLogin();responder('Login feito. Seu plano atual é '+NOMES_PLANOS[dados.plano]+'.');
+  }catch(err){erroLogin(err.message)}
+}
+async function assinar(plano){
+  if(!tokenConta()){abrirLogin();return}
+  try{
+    responder('Abrindo pagamento seguro da Stripe. Lá você pode pagar com Google Pay ou cartão.');
+    const dados=await apiAtlas('/api/checkout',{method:'POST',body:JSON.stringify({plano})});
+    location.href=dados.url;
+  }catch(err){responder(err.message)}
+}
+async function atualizarPlanoServidor(){
+  if(!tokenConta())return;
+  try{salvarConta(await apiAtlas('/api/me'))}catch(e){}
+}
+const GOOGLE_CLIENT_ID=localStorage.getItem('atlasGoogleClientId')||'COLE_SEU_GOOGLE_CLIENT_ID_AQUI';
+async function loginGoogle(resposta){
+  try{
+    const dados=await apiAtlas('/api/login-google',{method:'POST',body:JSON.stringify({credential:resposta.credential})});
+    salvarConta(dados);
+    fecharLogin();responder('Login com Google feito. Seu plano atual é '+NOMES_PLANOS[dados.plano]+'.');
+  }catch(err){erroLogin(err.message)}
+}
+function iniciarLoginGoogle(){
+  const area=document.getElementById('googleLogin');
+  if(!area||!window.google||GOOGLE_CLIENT_ID.includes('COLE_SEU'))return;
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:loginGoogle});
+  google.accounts.id.renderButton(area,{theme:'filled_blue',size:'large',text:'continue_with',shape:'pill',locale:'pt-BR'});
+}
+window.addEventListener('load',()=>setTimeout(iniciarLoginGoogle,300));
+if(new URLSearchParams(location.search).get('pagamento')==='sucesso'){
+  setTimeout(async()=>{await atualizarPlanoServidor();responder('Pagamento recebido. Seu plano foi liberado automaticamente: '+NOMES_PLANOS[planoAtual()]+'.')},600);
+}else atualizarPlanoServidor();
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const moeda=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function add(texto,quem='atlas'){
@@ -172,7 +314,12 @@ function responder(texto){
 }
 function novaConversa(){location.reload()}
 function atalho(t){input.value=t;enviar()}
-function pedirPlanilha(modo,mensagem){modoArquivo=modo;responder(mensagem)}
+function pedirPlanilha(modo,mensagem){
+  const comando=modo==='comparar1'?'analise':modo;
+  const bloqueio=verificarAcesso(comando);
+  if(bloqueio)return responder(bloqueio);
+  registrarAnalise();modoArquivo=modo;responder(mensagem);
+}
 function orientacao(t){
   if(/vendendo (mal|pouco)|nao ta vendendo|nao vende|vende pouco/.test(t))return "Consigo descobrir analisando sua planilha de vendas. Toque no + e envie a planilha exportada.\n\nEu comparo esse item com os outros e aponto se ele está vendendo pouco. As causas mais comuns são preço alto para o mercado, pouca divulgação, foto ou descrição fraca, falta de estoque e concorrência mais forte.";
   if(t.includes('fluxo de caixa'))return "Para cuidar do fluxo de caixa: registre toda entrada e saída com data, separe o dinheiro da empresa do pessoal, acompanhe o saldo toda semana e só faça uma compra grande depois de conferir os pagamentos próximos.\n\nSe tiver a planilha de contas, digite 'contas' e envie pelo botão +.";
@@ -190,6 +337,12 @@ function menuDev(){return "========= ADT console =========\n[1] informações at
 async function tratarFluxo(texto){
   const t=norm(texto);
   if(fluxo.tipo==='respostas'){fluxo=null;return responder(sugerirResposta(texto))}
+  if(fluxo.tipo==='ativar'){
+    fluxo=null;const plano=CHAVES_PLANOS[texto.trim().toUpperCase()];
+    if(!plano)return responder('Chave não reconhecida. Confira a chave do seu plano Plus ou Premium e tente de novo.');
+    const e=estadoPlano();e.plano=plano;salvarEstadoPlano(e);
+    return responder(`Plano ${NOMES_PLANOS[plano].replace('Plano ','ATLAS ')} ativado com sucesso. Aproveite todas as funções do seu plano.`);
+  }
   if(fluxo.tipo==='cadastro'){
     if(fluxo.etapa==='nome'){fluxo.dados.nome=texto;fluxo.etapa='idade';return responder('digite sua idade:')}
     if(fluxo.etapa==='idade'){
@@ -234,6 +387,14 @@ function enviar(){
   const texto=input.value.trim();if(!texto)return;input.value='';add(fluxo&&fluxo.tipo==='dev'&&fluxo.etapa==='senha'?'••••••••':texto,'user');
   if(fluxo)return tratarFluxo(texto);
   const t=norm(texto);
+  if(t==='planos'||t==='plano'||t==='meu plano')return responder(mostrarPlanos());
+  if(t==='ativar')return responder('Não precisa de chave. Crie sua conta, toque em Assinar Plus ou Premium e pague com Google Pay. O plano libera automaticamente.')
+  if(t.startsWith('ativar ')){
+    const plano=CHAVES_PLANOS[texto.split(/\s+/).slice(1).join(' ').trim().toUpperCase()];
+    if(!plano)return responder('Chave não reconhecida. Confira a chave do seu plano Plus ou Premium.');
+    const e=estadoPlano();e.plano=plano;salvarEstadoPlano(e);
+    return responder(`Plano ${NOMES_PLANOS[plano].replace('Plano ','ATLAS ')} ativado com sucesso.`);
+  }
   if(t.includes('comparar planilhas')||t.includes('comparar meses')||t.includes('comparar vendas')){primeiraPlanilha=null;return pedirPlanilha('comparar1','Envie pelo botão + a planilha do mês anterior. Depois eu peço a do mês atual.')}
   if(t==='lucro'||t.includes('analisar lucro')||t.includes('margem'))return pedirPlanilha('lucro','Envie pelo botão + a planilha com produto, quantidade, valor e custo. Eu calculo lucro e margem por item.');
   if(t.includes('alerta de estoque')||t.includes('estoque baixo')||t.includes('repor estoque'))return pedirPlanilha('estoque','Envie pelo botão + a planilha de estoque com produto, estoque, estoque mínimo e vendas.');
@@ -245,7 +406,7 @@ function enviar(){
   if(t==='clientes'||t.includes('historico de clientes'))return pedirPlanilha('clientes','Envie pelo botão + a planilha de clientes com cliente, compras, total gasto e última compra.');
   if(t==='respostas'||t.includes('responder cliente')){fluxo={tipo:'respostas'};return responder('Cole a pergunta do cliente que eu preparo uma resposta pronta para você enviar.')}
   if(t.includes('analisar planilha')||t.includes('item menos vendido'))return pedirPlanilha('analisar','Envie sua planilha de vendas em CSV ou Excel tocando no botão + aqui embaixo.\n\nEu identifico o item menos vendido, o mais vendido, a receita total e sugiro como melhorar.');
-  if(t==='/ajuda'||t==='ajuda')return responder("Você pode me pedir:\n\n• analisar planilha\n• comparar planilhas\n• lucro\n• alerta de estoque\n• ranking\n• promocao\n• previsao\n• contas\n• relatorio\n• clientes\n• respostas\n• fluxo de caixa\n• precificação\n• marketing\n• cadastro\n• projeto\n• creditos\n• sair\n\nSou uma IA de suporte a empresas e PJ.");
+  if(t==='/ajuda'||t==='ajuda')return responder("Você pode me pedir:\n\n• analisar planilha\n• comparar planilhas\n• lucro\n• alerta de estoque\n• ranking\n• promocao\n• previsao\n• contas\n• relatorio\n• clientes\n• respostas\n• planos\n• ativar\n• fluxo de caixa\n• precificação\n• marketing\n• cadastro\n• projeto\n• creditos\n• sair\n\nSou uma IA de suporte a empresas e PJ.");
   if(t==='/versao'||t==='versao')return responder("ATLAS AI\nversão: 1.5 alpha\n\nNovidades:\n• suporte a empresas e PJ\n• análise e comparação de planilhas\n• lucro, estoque, ranking e promoção\n• previsão, contas, relatório, clientes e respostas\n• pesquisa limitada a sites que ajudam empresas");
   if(t.includes('creditos'))return responder("Créditos do ATLAS AI\n\ndesenvolvedor: kauã gabriel\nassistente de desenvolvimento: chatgpt\nauxiliar de desenvolvimento: vinicios gomes");
   if(t==='/dev'){fluxo={tipo:'dev',etapa:'id',dados:{}};return responder('ID:')}
@@ -472,5 +633,34 @@ fileInput.addEventListener('change',async e=>{
   }catch(err){responder('Não consegui ler essa planilha. Detalhes: '+err.message)}
 });
 </script>
+
+  <section class="loginPage" id="loginPage" aria-label="Página de login do ATLAS">
+    <div class="loginCard">
+      <div class="loginLogo">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gLogin" x1="0" x2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><path d="M32 5 58 56H45L32 28 19 56H6Z" fill="url(#gLogin)"/><path d="M12 45c10-2 14-10 22-10 7 0 10 4 18 2" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/></svg>
+        <div><strong>ATLAS AI</strong><div class="muted">Suporte para empresas e PJ</div></div>
+      </div>
+      <h1>Bem-vindo de volta</h1>
+      <p>Entre para usar seu plano, assinar Plus ou Premium e manter tudo ligado à sua conta.</p>
+
+      <div id="googleLogin"></div>
+      <div class="loginDivider">ou continue com e-mail</div>
+
+      <label class="loginField">E-mail
+        <input id="accountEmail" type="email" placeholder="voce@empresa.com.br" autocomplete="email">
+      </label>
+      <label class="loginField">Senha
+        <input id="accountPassword" type="password" placeholder="Sua senha" autocomplete="current-password">
+      </label>
+
+      <div class="loginActions">
+        <button class="primary" onclick="entrarConta()">Entrar</button>
+        <button class="secondary" onclick="criarConta()">Criar conta grátis</button>
+      </div>
+      <div class="loginError" id="loginError"></div>
+      <p class="loginPrivacy">Com Google, o ATLAS pede só seu e-mail e foto de perfil.</p>
+      <button class="loginBack" onclick="fecharLogin()">← Voltar para o ATLAS</button>
+    </div>
+  </section>
 </body>
 </html>
