@@ -113,6 +113,8 @@ ATLAS-AI/
 │   └── LICENSE                          # licença do projeto
 ├── versao-antiga/
 │   └── main.py                          # versão anterior
+├── site/
+│   └── index.html        # visual do ATLAS, estilo chat
 └── assets/
     └── atlas-banner.svg                 # identidade visual do projeto
 ```
