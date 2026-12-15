@@ -12,6 +12,18 @@
 <p align="center"><b>A IA que ajuda sua empresa a entender os números e vender melhor.</b></p>
 
 <p align="center">
+  <a href="https://atlas-development-team.github.io/ATLAS-AI/site/">
+    <img src="https://img.shields.io/badge/%F0%9F%9A%80%20ABRIR%20O%20ATLAS%20AI%20AGORA-clique%20aqui-0284c7?style=for-the-badge" alt="Abrir o ATLAS AI agora">
+  </a>
+</p>
+
+> [!TIP]
+> **Teste o ATLAS direto no navegador, sem instalar nada:**  
+> 👉 **[https://atlas-development-team.github.io/ATLAS-AI/site/](https://atlas-development-team.github.io/ATLAS-AI/site/)**  
+> Crie sua conta, envie uma planilha e descubra o item que precisa de atenção.
+
+
+<p align="center">
   Analise planilhas, descubra o item menos vendido e receba orientações práticas para o negócio.
 </p>
 
