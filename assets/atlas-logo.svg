@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Logo oficial do ATLAS AI">
+  <defs>
+    <linearGradient id="atlas" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#06b6d4"/>
+      <stop offset=".55" stop-color="#14e0c8"/>
+      <stop offset="1" stop-color="#22ff88"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="#100b3d"/>
+  <path d="M512 150 L850 850 H690 L512 470 L334 850 H174 Z" fill="url(#atlas)"/>
+  <rect x="300" y="620" width="424" height="92" fill="url(#atlas)"/>
+  <polyline points="190,650 300,575 385,600 470,525 555,600 650,490 725,525 845,385" fill="none" stroke="#100b3d" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="190,650 300,575 385,600 470,525 555,600 650,490 725,525 845,385" fill="none" stroke="url(#atlas)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  <g fill="#20f5c8" filter="url(#glow)">
+    <circle cx="300" cy="575" r="27"/><circle cx="385" cy="600" r="27"/>
+    <circle cx="470" cy="525" r="27"/><circle cx="555" cy="600" r="27"/>
+    <circle cx="650" cy="490" r="27"/><circle cx="725" cy="525" r="27"/>
+    <circle cx="845" cy="385" r="27"/>
+  </g>
+</svg>

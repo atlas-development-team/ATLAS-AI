@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="assets/atlas-logo.svg" alt="Logo oficial do ATLAS AI" width="180">
+</p>
+
+<p align="center">
   <img src="assets/atlas-banner.svg" alt="ATLAS AI — Suporte inteligente para empresas e PJ" width="100%">
 </p>
 
