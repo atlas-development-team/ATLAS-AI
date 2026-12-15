@@ -107,6 +107,7 @@ def mostrar_ajuda():
     print("- analisar planilha")
     print("- comparar planilhas")
     print("- lucro")
+    print("- alerta de estoque")
     print("- fluxo de caixa")
     print("- precificação")
     print("- marketing")
@@ -169,6 +170,9 @@ def pesquisar_internet(pergunta):
 
 def pesquisar_web(perguntar):
     texto = _normalizar_texto(perguntar)
+    if any(comando in texto for comando in ("alerta de estoque", "analisar estoque", "estoque baixo", "repor estoque")):
+        print("ATLAS: ", analisar_estoque_interativo())
+        return True
     if any(comando in texto for comando in ("analisar lucro", "lucro e margem", "margem de lucro")) or texto in ("lucro", "margem"):
         print("ATLAS: ", analisar_lucro_interativo())
         return True
@@ -552,6 +556,51 @@ def analisar_lucro_interativo():
         return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'lucro'."
     try:
         return analisar_lucro(_ler_planilha(caminho))
+    except Exception as erro:
+        return f"Não consegui ler essa planilha. Detalhes: {erro}"
+
+
+
+def analisar_estoque(registros):
+    alertas = []
+    ok = []
+    encontrou = False
+    for registro in registros:
+        dados = {_normalizar_texto(chave): valor for chave, valor in registro.items() if chave}
+        item = next((dados[c] for c in ("produto", "item", "nome", "descricao", "mercadoria") if dados.get(c)), None)
+        if item is None:
+            continue
+        encontrou = True
+        estoque = _numero(next((dados[c] for c in ("estoque", "estoque atual", "quantidade em estoque", "saldo") if c in dados), 0))
+        minimo = _numero(next((dados[c] for c in ("estoque minimo", "minimo", "estoque ideal") if c in dados), 0))
+        vendas = _numero(next((dados[c] for c in ("vendas", "quantidade vendida", "vendas no mes") if c in dados), 0))
+        nome = str(item).strip()
+        if estoque <= 0:
+            alertas.append(f"🔴 {nome}: estoque zerado. Reponha urgente, você está perdendo venda.")
+        elif minimo and estoque < minimo:
+            falta = minimo * 2 - estoque
+            alertas.append(f"🟠 {nome}: só {estoque:.0f} em estoque, abaixo do mínimo de {minimo:.0f}. Sugiro repor pelo menos {falta:.0f} unidade(s).")
+        elif minimo and estoque <= minimo * 1.5:
+            alertas.append(f"🟡 {nome}: {estoque:.0f} em estoque, perto do mínimo de {minimo:.0f}. Fique de olho e prepare a reposição.")
+        elif vendas and estoque > vendas * 3:
+            alertas.append(f"🔵 {nome}: {estoque:.0f} em estoque para {vendas:.0f} venda(s). Produto parado, dinheiro preso: vale promoção ou combo para girar.")
+        else:
+            ok.append(nome)
+    if not encontrou:
+        return "Não encontrei itens na planilha. Confira as colunas produto/item, estoque, estoque minimo e vendas."
+    linhas = ["Alerta de estoque:"]
+    linhas.extend(alertas if alertas else ["Nenhum alerta. Todos os itens estão com estoque saudável."])
+    if ok:
+        linhas.append("Sem alerta: " + ", ".join(ok) + ".")
+    return "\n".join(linhas)
+
+
+def analisar_estoque_interativo():
+    caminho = input("ATLAS: Envie o caminho da planilha de estoque: ").strip().strip('"').strip("'")
+    if not caminho or not os.path.exists(caminho):
+        return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'alerta de estoque'."
+    try:
+        return analisar_estoque(_ler_planilha(caminho))
     except Exception as erro:
         return f"Não consegui ler essa planilha. Detalhes: {erro}"
 
