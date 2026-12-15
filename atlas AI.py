@@ -115,6 +115,7 @@ def mostrar_ajuda():
     print("- previsao")
     print("- contas")
     print("- relatorio")
+    print("- clientes")
     print("- fluxo de caixa")
     print("- precificação")
     print("- marketing")
@@ -177,6 +178,9 @@ def pesquisar_internet(pergunta):
 
 def pesquisar_web(perguntar):
     texto = _normalizar_texto(perguntar)
+    if any(comando in texto for comando in ("historico de clientes", "analisar clientes")) or texto == "clientes":
+        print("ATLAS: ", analisar_clientes_interativo())
+        return True
     if any(comando in texto for comando in ("gerar relatorio", "relatorio de vendas")) or texto == "relatorio":
         print("ATLAS: ", gerar_relatorio_interativo())
         return True
@@ -869,6 +873,50 @@ def gerar_relatorio_interativo():
     with open(nome_arquivo, "w", encoding="utf-8") as arquivo:
         arquivo.write(relatorio)
     return f"Relatório pronto e salvo em {nome_arquivo}, pronto para copiar e compartilhar:\n\n{relatorio}"
+
+
+
+def analisar_clientes(registros):
+    clientes = {}
+    for registro in registros:
+        dados = {_normalizar_texto(chave): valor for chave, valor in registro.items() if chave}
+        nome = next((dados[c] for c in ("cliente", "nome", "comprador") if dados.get(c)), None)
+        if nome is None:
+            continue
+        nome = str(nome).strip()
+        atual = clientes.setdefault(nome, {"compras": 0.0, "total": 0.0, "ultima": None})
+        atual["compras"] += _numero(next((dados[c] for c in ("compras", "quantidade de compras", "pedidos") if c in dados), 1))
+        atual["total"] += _numero(next((dados[c] for c in ("total gasto", "total", "valor", "gasto") if c in dados), 0))
+        ultima = _ler_data(next((dados[c] for c in ("ultima compra", "data da ultima compra", "data") if c in dados), None))
+        if ultima and (atual["ultima"] is None or ultima > atual["ultima"]):
+            atual["ultima"] = ultima
+    if not clientes:
+        return "Não encontrei clientes na planilha. Confira as colunas cliente, compras, total gasto e ultima compra."
+    fmt = lambda v: f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    ordenados = sorted(clientes.items(), key=lambda par: par[1]["total"], reverse=True)
+    linhas = [f"Clientes e histórico de compras ({len(clientes)} clientes):", "", "🏆 Quem mais compra:"]
+    linhas.extend(f"{i + 1}. {nome}: {v['compras']:.0f} compra(s), R$ {fmt(v['total'])} no total" for i, (nome, v) in enumerate(ordenados[:5]))
+    hoje = date.today()
+    sumidos = [(nome, v) for nome, v in clientes.items() if v["ultima"] and (hoje - v["ultima"]).days > 60]
+    linhas.append("")
+    if sumidos:
+        linhas.append("😴 Clientes sumidos há mais de 60 dias:")
+        for nome, v in sorted(sumidos, key=lambda par: par[1]["ultima"]):
+            dias = (hoje - v["ultima"]).days
+            linhas.append(f"- {nome}: última compra há {dias} dias, já gastou R$ {fmt(v['total'])}. Vale mandar uma oferta de volta.")
+    else:
+        linhas.append("Nenhum cliente sumido há mais de 60 dias. Bom sinal de fidelidade.")
+    return "\n".join(linhas)
+
+
+def analisar_clientes_interativo():
+    caminho = input("ATLAS: Envie o caminho da planilha de clientes: ").strip().strip('"').strip("'")
+    if not caminho or not os.path.exists(caminho):
+        return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'clientes'."
+    try:
+        return analisar_clientes(_ler_planilha(caminho))
+    except Exception as erro:
+        return f"Não consegui ler essa planilha. Detalhes: {erro}"
 
 
 def analisar_planilha_interativa():
