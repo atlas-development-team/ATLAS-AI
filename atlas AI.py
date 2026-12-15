@@ -10,6 +10,8 @@ import unicodedata
 
 from collections import defaultdict
 
+from datetime import date, datetime, timedelta
+
 from urllib.parse import quote_plus, urlparse
 
 import re
@@ -111,6 +113,7 @@ def mostrar_ajuda():
     print("- ranking")
     print("- promocao")
     print("- previsao")
+    print("- contas")
     print("- fluxo de caixa")
     print("- precificação")
     print("- marketing")
@@ -173,6 +176,9 @@ def pesquisar_internet(pergunta):
 
 def pesquisar_web(perguntar):
     texto = _normalizar_texto(perguntar)
+    if any(comando in texto for comando in ("contas a pagar", "contas a receber")) or texto == "contas":
+        print("ATLAS: ", analisar_contas_interativo())
+        return True
     if any(comando in texto for comando in ("previsao de vendas", "prever vendas")) or texto == "previsao":
         print("ATLAS: ", prever_vendas_interativo())
         return True
@@ -735,6 +741,82 @@ def prever_vendas_interativo():
         return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'previsao'."
     try:
         return prever_vendas(_ler_planilha(caminho))
+    except Exception as erro:
+        return f"Não consegui ler essa planilha. Detalhes: {erro}"
+
+
+
+def _ler_data(valor):
+    if isinstance(valor, datetime):
+        return valor.date()
+    if isinstance(valor, date):
+        return valor
+    texto = str(valor or "").strip()
+    for formato in ("%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y"):
+        try:
+            return datetime.strptime(texto, formato).date()
+        except ValueError:
+            continue
+    return None
+
+
+def analisar_contas(registros):
+    hoje = date.today()
+    pagar = receber = 0.0
+    vencidas = []
+    proximas = []
+    encontrou = False
+    for registro in registros:
+        dados = {_normalizar_texto(chave): valor for chave, valor in registro.items() if chave}
+        descricao = next((dados[c] for c in ("descricao", "conta", "nome", "cliente", "fornecedor") if dados.get(c)), None)
+        if descricao is None:
+            continue
+        encontrou = True
+        tipo = _normalizar_texto(next((dados[c] for c in ("tipo", "natureza") if c in dados), ""))
+        status = _normalizar_texto(next((dados[c] for c in ("status", "situacao") if c in dados), "pendente"))
+        if status in ("pago", "recebido", "quitado", "baixado"):
+            continue
+        valor = _numero(next((dados[c] for c in ("valor", "total", "quantia") if c in dados), 0))
+        vencimento = _ler_data(next((dados[c] for c in ("vencimento", "data", "prazo") if c in dados), None))
+        eh_receber = "receb" in tipo or "entrada" in tipo
+        if eh_receber:
+            receber += valor
+        else:
+            pagar += valor
+        rotulo = "receber de" if eh_receber else "pagar"
+        if vencimento and vencimento < hoje:
+            vencidas.append((vencimento, f"🔴 Vencida em {vencimento.strftime('%d/%m/%Y')}: {rotulo} {descricao} — R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")))
+        elif vencimento and vencimento <= hoje + timedelta(days=7):
+            proximas.append((vencimento, f"🟡 Vence em {vencimento.strftime('%d/%m/%Y')}: {rotulo} {descricao} — R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")))
+    if not encontrou:
+        return "Não encontrei contas na planilha. Confira as colunas descricao, tipo (pagar/receber), valor, vencimento e status."
+    fmt = lambda v: f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    saldo = receber - pagar
+    linhas = [
+        "Contas a pagar e receber:",
+        f"- A receber: R$ {fmt(receber)}",
+        f"- A pagar: R$ {fmt(pagar)}",
+        f"- Saldo previsto: R$ {fmt(saldo)}",
+    ]
+    if vencidas:
+        linhas.append("")
+        linhas.extend(texto for _, texto in sorted(vencidas))
+    if proximas:
+        linhas.append("")
+        linhas.append("Vencendo nos próximos 7 dias:")
+        linhas.extend(texto for _, texto in sorted(proximas))
+    if saldo < 0:
+        linhas.append("")
+        linhas.append("Atenção: o saldo previsto está negativo. Priorize cobrar quem está devendo e renegociar os vencimentos mais próximos.")
+    return "\n".join(linhas)
+
+
+def analisar_contas_interativo():
+    caminho = input("ATLAS: Envie o caminho da planilha de contas: ").strip().strip('"').strip("'")
+    if not caminho or not os.path.exists(caminho):
+        return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'contas'."
+    try:
+        return analisar_contas(_ler_planilha(caminho))
     except Exception as erro:
         return f"Não consegui ler essa planilha. Detalhes: {erro}"
 
