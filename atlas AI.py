@@ -109,6 +109,7 @@ def mostrar_ajuda():
     print("- lucro")
     print("- alerta de estoque")
     print("- ranking")
+    print("- promocao")
     print("- fluxo de caixa")
     print("- precificação")
     print("- marketing")
@@ -171,6 +172,9 @@ def pesquisar_internet(pergunta):
 
 def pesquisar_web(perguntar):
     texto = _normalizar_texto(perguntar)
+    if any(comando in texto for comando in ("promocao inteligente", "sugerir promocao", "ideia de promocao")) or texto == "promocao":
+        print("ATLAS: ", sugerir_promocao_interativo())
+        return True
     if any(comando in texto for comando in ("ranking de produtos", "ranking completo")) or texto == "ranking":
         print("ATLAS: ", ranking_produtos_interativo())
         return True
@@ -638,6 +642,41 @@ def ranking_produtos_interativo():
         return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'ranking'."
     try:
         return ranking_produtos(_ler_planilha(caminho))
+    except Exception as erro:
+        return f"Não consegui ler essa planilha. Detalhes: {erro}"
+
+
+
+def sugerir_promocao(registros):
+    totais = _totais_por_item(registros)
+    if len(totais) < 2:
+        return "Preciso de pelo menos 2 itens na planilha para montar uma promoção inteligente."
+    ordenados = sorted(totais.items(), key=lambda par: par[1]["quantidade"])
+    fraco_nome, fraco = ordenados[0]
+    forte_nome, forte = ordenados[-1]
+    preco_fraco = (fraco["receita"] / fraco["quantidade"]) if fraco["quantidade"] else 0
+    preco_forte = (forte["receita"] / forte["quantidade"]) if forte["quantidade"] else 0
+    fmt = lambda v: f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    linhas = [
+        "Promoção inteligente sugerida:",
+        f"Item fraco: {fraco_nome} ({fraco['quantidade']:.0f} vendas, R$ {fmt(preco_fraco)}).",
+        f"Item forte: {forte_nome} ({forte['quantidade']:.0f} vendas, R$ {fmt(preco_forte)}).",
+        "",
+        f"1. Combo {forte_nome} + {fraco_nome}: de R$ {fmt(preco_forte + preco_fraco)} por R$ {fmt(preco_forte + preco_fraco * 0.8)}, com 20% de desconto só no {fraco_nome}.",
+        f"2. Destaque na loja e nas redes: coloque o {fraco_nome} ao lado de {forte_nome}, mostrando a qualidade principal dele.",
+        f"3. Teste por 7 dias e compare com a semana anterior usando o comando 'comparar planilhas'.",
+        "",
+        "Não baixe o preço de tudo de uma vez: o desconto fica só no item fraco dentro do combo, e o item forte continua com o preço cheio.",
+    ]
+    return "\n".join(linhas)
+
+
+def sugerir_promocao_interativo():
+    caminho = input("ATLAS: Envie o caminho da planilha de vendas: ").strip().strip('"').strip("'")
+    if not caminho or not os.path.exists(caminho):
+        return "Não encontrei esse arquivo. Confira o caminho da planilha e tente de novo dizendo 'promocao'."
+    try:
+        return sugerir_promocao(_ler_planilha(caminho))
     except Exception as erro:
         return f"Não consegui ler essa planilha. Detalhes: {erro}"
 
