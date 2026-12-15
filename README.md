@@ -22,6 +22,10 @@
 > 👉 **[https://atlas-development-team.github.io/ATLAS-AI/site/](https://atlas-development-team.github.io/ATLAS-AI/site/)**  
 > Crie sua conta, envie uma planilha e descubra o item que precisa de atenção.
 
+> [!WARNING]
+> **SITE EM BETA:** o ATLAS ainda está em testes e está sujeito a bugs e falhas.  
+> Encontrou um problema? Reporte para **[suporteatlasdev@gmail.com](mailto:suporteatlasdev@gmail.com)**.
+
 
 <p align="center">
   Analise planilhas, descubra o item menos vendido e receba orientações práticas para o negócio.
