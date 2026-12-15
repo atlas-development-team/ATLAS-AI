@@ -24,7 +24,7 @@
 
 > [!WARNING]
 > **SITE EM BETA:** o ATLAS ainda está em testes e está sujeito a bugs e falhas.  
-> Encontrou um problema? Reporte para **[suporteatlasdev@gmail.com](mailto:suporteatlasdev@gmail.com)**.
+> Encontrou um problema? Reporte para **[suporteatlasdevs@gmail.com](mailto:suporteatlasdevs@gmail.com)**.
 
 
 <p align="center">
