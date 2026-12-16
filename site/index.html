@@ -304,8 +304,23 @@ function iniciarLoginGoogle(){
   google.accounts.id.renderButton(area,{theme:'filled_blue',size:'large',text:'continue_with',shape:'pill',locale:'pt-BR'});
 }
 window.addEventListener('load',()=>setTimeout(iniciarLoginGoogle,300));
-if(new URLSearchParams(location.search).get('pagamento')==='sucesso'){
-  setTimeout(async()=>{await atualizarPlanoServidor();responder('Pagamento recebido. Seu plano foi liberado automaticamente: '+NOMES_PLANOS[planoAtual()]+'.')},600);
+async function aguardarLiberacaoPlano(esperado){
+  responder('Pagamento recebido. Conferindo a liberação do seu plano, pode levar alguns segundos...');
+  for(let tentativa=0;tentativa<10;tentativa++){
+    await atualizarPlanoServidor();
+    const atual=planoAtual();
+    if(atual===esperado||(esperado==='plus'&&atual==='premium')){
+      responder('Pronto! Seu plano foi liberado automaticamente: '+NOMES_PLANOS[atual]+'. 🎉');
+      return;
+    }
+    await new Promise(r=>setTimeout(r,3000));
+  }
+  responder('Pagamento recebido, mas a liberação ainda está a caminho. Espera um pouquinho, confirma que você está logado na mesma conta que pagou e atualiza a página. Se continuar no Grátis, chama o suporte: suporteatlasdevs@gmail.com');
+}
+const parametrosPagamento=new URLSearchParams(location.search);
+if(parametrosPagamento.get('pagamento')==='sucesso'){
+  const esperado=['plus','premium'].includes(parametrosPagamento.get('plano'))?parametrosPagamento.get('plano'):'plus';
+  setTimeout(()=>aguardarLiberacaoPlano(esperado),600);
 }else atualizarPlanoServidor();
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const moeda=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});

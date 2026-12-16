@@ -117,6 +117,8 @@ def mostrar_ajuda():
     print("- relatorio")
     print("- clientes")
     print("- respostas")
+    print("- planos")
+    print("- ativar")
     print("- fluxo de caixa")
     print("- precificação")
     print("- marketing")
@@ -182,34 +184,99 @@ def pesquisar_web(perguntar):
     if any(comando in texto for comando in ("responder cliente", "resposta para cliente")) or texto == "respostas":
         print("ATLAS: ", sugerir_resposta_interativo())
         return True
+    if texto in ("planos", "plano", "meu plano"):
+        print("ATLAS: ", mostrar_planos())
+        return True
+    if texto == "ativar" or texto.startswith("ativar "):
+        if texto.startswith("ativar ") and len(texto.split(maxsplit=1)) > 1:
+            chave = texto.split(maxsplit=1)[1].strip().upper()
+            plano = CHAVES_PLANOS.get(chave)
+            if plano:
+                estado = _ler_estado_plano(); estado["plano"] = plano; _salvar_estado_plano(estado)
+                print(f"ATLAS: Plano {PLANOS_ATLAS[plano]['nome']} ativado com sucesso.")
+            else:
+                print("ATLAS: Chave não reconhecida. Confira a chave do seu plano Plus ou Premium.")
+        else:
+            print("ATLAS: ", ativar_plano_interativo())
+        return True
     if any(comando in texto for comando in ("historico de clientes", "analisar clientes")) or texto == "clientes":
+        bloqueio = _verificar_acesso("clientes")
+        if bloqueio:
+            print("ATLAS: ", bloqueio)
+            return True
+        _registrar_analise()
         print("ATLAS: ", analisar_clientes_interativo())
         return True
     if any(comando in texto for comando in ("gerar relatorio", "relatorio de vendas")) or texto == "relatorio":
+        bloqueio = _verificar_acesso("relatorio")
+        if bloqueio:
+            print("ATLAS: ", bloqueio)
+            return True
+        _registrar_analise()
         print("ATLAS: ", gerar_relatorio_interativo())
         return True
     if any(comando in texto for comando in ("contas a pagar", "contas a receber")) or texto == "contas":
+        bloqueio = _verificar_acesso("contas")
+        if bloqueio:
+            print("ATLAS: ", bloqueio)
+            return True
+        _registrar_analise()
         print("ATLAS: ", analisar_contas_interativo())
         return True
     if any(comando in texto for comando in ("previsao de vendas", "prever vendas")) or texto == "previsao":
+        bloqueio = _verificar_acesso("previsao")
+        if bloqueio:
+            print("ATLAS: ", bloqueio)
+            return True
+        _registrar_analise()
         print("ATLAS: ", prever_vendas_interativo())
         return True
     if any(comando in texto for comando in ("promocao inteligente", "sugerir promocao", "ideia de promocao")) or texto == "promocao":
+        bloqueio = _verificar_acesso("analise")
+        if bloqueio:
+            print("ATLAS: ", bloqueio)
+            return True
+        _registrar_analise()
         print("ATLAS: ", sugerir_promocao_interativo())
         return True
     if any(comando in texto for comando in ("ranking de produtos", "ranking completo")) or texto == "ranking":
+        bloqueio = _verificar_acesso("analise")
+        if bloqueio:
+            print("ATLAS: ", bloqueio)
+            return True
+        _registrar_analise()
         print("ATLAS: ", ranking_produtos_interativo())
         return True
     if any(comando in texto for comando in ("alerta de estoque", "analisar estoque", "estoque baixo", "repor estoque")):
+        bloqueio = _verificar_acesso("analise")
+        if bloqueio:
+            print("ATLAS: ", bloqueio)
+            return True
+        _registrar_analise()
         print("ATLAS: ", analisar_estoque_interativo())
         return True
     if any(comando in texto for comando in ("analisar lucro", "lucro e margem", "margem de lucro")) or texto in ("lucro", "margem"):
+        bloqueio = _verificar_acesso("lucro")
+        if bloqueio:
+            print("ATLAS: ", bloqueio)
+            return True
+        _registrar_analise()
         print("ATLAS: ", analisar_lucro_interativo())
         return True
     if any(comando in texto for comando in ("comparar planilhas", "comparar meses", "comparar vendas", "comparacao de vendas")):
+        bloqueio = _verificar_acesso("analise")
+        if bloqueio:
+            print("ATLAS: ", bloqueio)
+            return True
+        _registrar_analise()
         print("ATLAS: ", comparar_planilhas_interativo())
         return True
     if any(comando in texto for comando in ("analisar planilha", "analise de vendas", "item menos vendido", "menos vendido", "planilha de vendas")):
+        bloqueio = _verificar_acesso("analise")
+        if bloqueio:
+            print("ATLAS: ", bloqueio)
+            return True
+        _registrar_analise()
         print("ATLAS: ", analisar_planilha_interativa())
         return True
     orientacao = orientacao_empresarial(perguntar)
@@ -951,6 +1018,105 @@ def sugerir_resposta_interativo():
     if not pergunta:
         return "Não recebi a pergunta. Tente de novo dizendo 'respostas' e cole a mensagem do cliente."
     return sugerir_resposta(pergunta)
+
+
+
+PLANOS_ATLAS = {
+    "gratis": {"nome": "ATLAS Grátis", "preco": "R$ 0", "limite_analises": 15},
+    "plus": {"nome": "ATLAS Plus", "preco": "R$ 19,90/mês", "limite_analises": None},
+    "premium": {"nome": "ATLAS Premium", "preco": "R$ 49,90/mês", "limite_analises": None},
+}
+COMANDOS_PLUS = {"lucro", "relatorio", "previsao"}
+COMANDOS_PREMIUM = {"contas", "clientes"}
+CHAVES_PLANOS = {
+    "ATLAS-PLUS-2026": "plus",
+    "ATLAS-PREMIUM-2026": "premium",
+}
+ARQUIVO_PLANO = "atlas-plano.json"
+
+
+def _ler_estado_plano():
+    try:
+        with open(ARQUIVO_PLANO, encoding="utf-8") as arquivo:
+            estado = json.load(arquivo)
+    except Exception:
+        estado = {}
+    mes_atual = date.today().strftime("%Y-%m")
+    if estado.get("mes") != mes_atual:
+        estado = {"plano": estado.get("plano", "gratis"), "mes": mes_atual, "analises": 0}
+    if estado.get("plano") not in PLANOS_ATLAS:
+        estado["plano"] = "gratis"
+    return estado
+
+
+def _salvar_estado_plano(estado):
+    try:
+        with open(ARQUIVO_PLANO, "w", encoding="utf-8") as arquivo:
+            json.dump(estado, arquivo, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+
+def plano_atual():
+    return _ler_estado_plano()["plano"]
+
+
+def mostrar_planos():
+    estado = _ler_estado_plano()
+    atual = PLANOS_ATLAS[estado["plano"]]["nome"]
+    return f"""Planos do ATLAS AI (seu plano atual: {atual})
+
+ATLAS Grátis — R$ 0
+- Analisar planilha, comparar meses, ranking, promoção, alerta de estoque e respostas
+- Orientações de negócio
+- Até 15 análises por mês (você usou {estado.get('analises', 0)} neste mês)
+
+ATLAS Plus — R$ 19,90/mês ou R$ 199/ano
+- Tudo do Grátis, sem limite de análises
+- Lucro e margem por item
+- Relatório pronto para compartilhar
+- Previsão de vendas
+
+ATLAS Premium — R$ 49,90/mês ou R$ 499/ano
+- Tudo do Plus
+- Contas a pagar e receber
+- Clientes, histórico de compras e cliente sumido
+- Suporte prioritário e funções novas antes de todo mundo
+
+Para ativar um plano pago, digite: ativar SUA-CHAVE"""
+
+
+def ativar_plano_interativo():
+    chave = input("ATLAS: Envie sua chave de ativação: ").strip().upper()
+    plano = CHAVES_PLANOS.get(chave)
+    if not plano:
+        return "Chave não reconhecida. Confira a chave do seu plano Plus ou Premium e tente de novo."
+    estado = _ler_estado_plano()
+    estado["plano"] = plano
+    _salvar_estado_plano(estado)
+    return f"Plano {PLANOS_ATLAS[plano]['nome']} ativado com sucesso. Aproveite todas as funções do seu plano."
+
+
+def _registrar_analise():
+    estado = _ler_estado_plano()
+    estado["analises"] = int(estado.get("analises", 0)) + 1
+    _salvar_estado_plano(estado)
+
+
+def _verificar_acesso(comando):
+    plano = plano_atual()
+    if comando in COMANDOS_PREMIUM and plano != "premium":
+        return ("Essa função é do ATLAS Premium (R$ 49,90/mês): contas, clientes, histórico de compras e cliente sumido.\n"
+                "Digite 'planos' para ver os planos ou 'ativar' se você já tem uma chave Premium.")
+    if comando in COMANDOS_PLUS and plano == "gratis":
+        return ("Essa função é do ATLAS Plus (R$ 19,90/mês): lucro e margem, relatório e previsão de vendas, sem limite de análises.\n"
+                "Digite 'planos' para ver os planos ou 'ativar' se você já tem uma chave Plus.")
+    estado = _ler_estado_plano()
+    limite = PLANOS_ATLAS[plano]["limite_analises"]
+    if limite is not None and int(estado.get("analises", 0)) >= limite:
+        return ("Você atingiu o limite de 15 análises do plano Grátis neste mês.\n"
+                "No ATLAS Plus e no Premium as análises são ilimitadas. Digite 'planos' para conhecer.")
+    return None
 
 
 def analisar_planilha_interativa():
