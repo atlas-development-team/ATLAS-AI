@@ -87,6 +87,12 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
 
 .betaPill{font-size:11px;color:#fde68a;background:#3a2a05;border:1px solid #a16207;border-radius:999px;padding:4px 9px;white-space:nowrap}
 .betaPill a{color:#fff}
+
+.paymentsPage{align-items:flex-start;overflow-y:auto}
+.paymentsCard{width:min(1040px,100%);margin:auto;background:rgba(8,25,47,.92);border:1px solid #24507e;border-radius:24px;padding:28px;box-shadow:0 24px 70px rgba(0,0,0,.45);text-align:center}
+.paymentsCard h2{font-size:34px;margin:8px 0}
+.paymentsCard p{color:var(--muted)}
+.paymentsCard .pricing{text-align:left}
 </style>
 </head>
 <body>
@@ -117,7 +123,7 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
   <nav class="nav">
     <button onclick="atalho('clientes')"><span class="ico">👥</span>Clientes</button>
     <button onclick="atalho('respostas')"><span class="ico">💬</span>Respostas</button>
-    <button onclick="atalho('planos')"><span class="ico">⭐</span>Planos</button>
+    <button onclick="abrirPagamentos()"><span class="ico">⭐</span>Planos</button>
     <button onclick="atalho('/ajuda')"><span class="ico">?</span>Ajuda</button>
   </nav>
   <div class="sidefoot">ATLAS v1.5 alpha<br>Atlas Development Team<br>Suporte inteligente para empresas e PJ</div>
@@ -125,7 +131,7 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
 
 <main>
   <header>
-    <div class="title"><b>ATLAS AI</b><span class="badge">v1.5 alpha</span><button class="topLogin" id="topLoginBtn" onclick="abrirLogin()">Entrar</button>
+    <div class="title"><b>ATLAS AI</b><span class="badge">v1.5 alpha</span><button class="topLogin" onclick="abrirPagamentos()">Pagamentos</button><button class="topLogin" id="topLoginBtn" onclick="abrirLogin()">Entrar</button>
         <span class="betaPill" title="Site em beta, sujeito a bugs e falhas. Reporte para suporteatlasdevs@gmail.com">Beta • <a href="mailto:suporteatlasdevs@gmail.com">suporte</a></span>
         <span class="planBadge" id="planBadge">Plano Grátis</span></div>
     <span class="status">Pronto para analisar sua empresa</span>
@@ -138,7 +144,7 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
     <button onclick="atalho('contas')">🧾 Contas</button>
     <button onclick="atalho('clientes')">👥 Clientes</button>
     <button onclick="atalho('respostas')">💬 Respostas</button>
-    <button onclick="atalho('planos')">⭐ Planos</button>
+    <button onclick="abrirPagamentos()">⭐ Planos</button>
     <button onclick="atalho('/ajuda')">? Ajuda</button>
   </nav>
 
@@ -189,7 +195,7 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
         <div class="priceCard">
           <h3>ATLAS Grátis</h3><div class="price">R$ 0</div>
           <ul><li>Analisar planilha e comparar meses</li><li>Ranking e promoção inteligente</li><li>Alerta de estoque</li><li>Respostas para clientes</li><li>Até 15 análises por mês</li></ul>
-          <button class="secondary" onclick="atalho('planos')">Começar grátis</button>
+          <button class="secondary" onclick="abrirPagamentos()">Começar grátis</button>
         </div>
         <div class="priceCard featured">
           <span class="tag">MAIS POPULAR</span>
@@ -241,6 +247,8 @@ function mostrarPlanos(){
   return `Planos do ATLAS AI (seu plano atual: ${NOMES_PLANOS[planoAtual()]})\n\nATLAS Grátis — R$ 0\n• Analisar planilha, comparar meses, ranking, promoção, alerta de estoque e respostas\n• Até 15 análises por mês (você usou ${usadas} neste mês)\n\nATLAS Plus — R$ 19,90/mês ou R$ 199/ano\n• Tudo do Grátis, sem limite\n• Lucro e margem, relatório e previsão de vendas\n\nATLAS Premium — R$ 49,90/mês ou R$ 499/ano\n• Tudo do Plus\n• Contas, clientes, histórico e cliente sumido\n\nPara assinar, crie sua conta e toque em Assinar. Pagamento com Google Pay e liberação automática.`;
 }
 atualizarBadgePlano();
+function abrirPagamentos(){document.getElementById('pagamentosPage').classList.add('open')}
+function fecharPagamentos(){document.getElementById('pagamentosPage').classList.remove('open')}
 function abrirLogin(){document.getElementById('loginPage').classList.add('open');setTimeout(iniciarLoginGoogle,100)}
 function fecharLogin(){document.getElementById('loginPage').classList.remove('open')}
 function erroLogin(msg){const e=document.getElementById('loginError');e.textContent=msg;e.style.display='block'}
@@ -655,6 +663,23 @@ fileInput.addEventListener('change',async e=>{
   }catch(err){responder('Não consegui ler essa planilha. Detalhes: '+err.message)}
 });
 </script>
+
+  
+  <section class="loginPage paymentsPage" id="pagamentosPage" aria-label="Página de pagamentos do ATLAS">
+    <div class="paymentsCard">
+      <div class="loginLogo"><svg width="44" height="44" viewBox="0 0 48 48" fill="none"><path d="M24 5 42 41h-8.2L24 20.8 14.2 41H6L24 5Z" fill="#22d3ee"/><path d="M15.5 33h17" stroke="#34d399" stroke-width="3.4" stroke-linecap="round"/><path d="M9 39c8-3 13 2 21-1 4-1.5 7-1 10 1" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+      <h2>Planos e pagamentos</h2>
+      <p>Escolha seu plano e pague com segurança pela Stripe. Ao confirmar, o ATLAS libera automaticamente.</p>
+      <div class="pricing">
+        <div class="priceCard"><h3>ATLAS Grátis</h3><div class="price">R$ 0</div><ul><li>Analisar planilha e comparar meses</li><li>Ranking e promoção inteligente</li><li>Alerta de estoque</li><li>Respostas para clientes</li><li>Até 15 análises por mês</li></ul><button class="secondary" onclick="fecharPagamentos()">Começar grátis</button></div>
+        <div class="priceCard featured"><span class="tag">MAIS POPULAR</span><h3>ATLAS Plus</h3><div class="price">R$ 19,90<small>/mês</small></div><ul><li>Tudo do Grátis, sem limite</li><li>Lucro e margem por item</li><li>Relatório pronto pra compartilhar</li><li>Previsão de vendas</li><li>Ou R$ 199/ano</li></ul><button class="primary" onclick="assinar('plus')">Assinar Plus com Google Pay</button></div>
+        <div class="priceCard"><h3>ATLAS Premium</h3><div class="price">R$ 49,90<small>/mês</small></div><ul><li>Tudo do Plus</li><li>Contas a pagar e receber</li><li>Clientes e histórico de compras</li><li>Alerta de cliente sumido</li><li>Ou R$ 499/ano</li></ul><button class="secondary" onclick="assinar('premium')">Assinar Premium com Google Pay</button></div>
+      </div>
+      <a href="mailto:suporteatlasdevs@gmail.com?subject=Empresa%20credenciada%20%E2%80%94%20quero%20adquirir%20o%20ATLAS&body=Ol%C3%A1%2C%20equipe%20ATLAS%21%0A%0ASomos%20uma%20empresa%20credenciada%20e%20queremos%20adquirir%20a%20ferramenta%20ATLAS%20para%20o%20nosso%20neg%C3%B3cio.%0A%0ANome%20da%20empresa%3A%0ARespons%C3%A1vel%3A%0ATelefone/WhatsApp%3A%0APlano%20de%20interesse%20%28Plus/Premium%29%3A%0A%0AAguardamos%20o%20contato.%20Obrigado%21" style="display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,#0ea5e9,#10b981);color:#fff;font-weight:800;padding:16px 20px;border-radius:16px;line-height:1.4;margin-top:14px">🏢 É uma empresa credenciada? Entre em contato com nós para adquirir a ferramenta</a>
+      <p class="loginPrivacy">Pagamento processado pela Stripe. Site em beta, sujeito a bugs e falhas. Suporte: <a href="mailto:suporteatlasdevs@gmail.com" style="color:#fff">suporteatlasdevs@gmail.com</a></p>
+      <button class="loginBack" onclick="fecharPagamentos()">← Voltar para o ATLAS</button>
+    </div>
+  </section>
 
   <section class="loginPage" id="loginPage" aria-label="Página de login do ATLAS">
     <div class="loginCard">
