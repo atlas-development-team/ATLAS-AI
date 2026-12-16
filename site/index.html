@@ -93,11 +93,27 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
 .paymentsCard h2{font-size:34px;margin:8px 0}
 .paymentsCard p{color:var(--muted)}
 .paymentsCard .pricing{text-align:left}
+
+.menuBtn{display:none;width:44px;height:44px;border-radius:12px;border:1px solid #24507e;background:#0b1b31;color:#fff;font-size:24px;cursor:pointer;flex:0 0 44px}
+.menuOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:39}
+.menuOverlay.open{display:block}
+@media(max-width:900px){
+  .menuBtn{display:grid;place-items:center}
+  .mobileNav{display:none!important}
+  aside{display:flex;position:fixed;left:0;top:0;bottom:0;z-index:40;width:min(300px,86vw);transform:translateX(-105%);transition:transform .25s ease;box-shadow:20px 0 60px rgba(0,0,0,.5)}
+  aside.open{transform:none}
+  header{padding:10px 14px}
+  header .title{gap:8px;flex-wrap:nowrap;min-width:0}
+  header .badge,.betaPill{display:none}
+  .topLogin{padding:8px 11px;white-space:nowrap}
+  .planBadge{white-space:nowrap}
+}
 </style>
 </head>
 <body>
 
-<aside>
+<div class="menuOverlay" id="menuOverlay" onclick="fecharMenu()"></div>
+<aside id="menuLateral">
   <div class="logo">
     <div class="mark" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M24 5 42 41h-8.2L24 20.8 14.2 41H6L24 5Z" fill="#22d3ee"/><path d="M15.5 33h17" stroke="#34d399" stroke-width="3.4" stroke-linecap="round"/><path d="M9 39c8-3 13 2 21-1 4-1.5 7-1 10 1" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/></svg></div>
     <div><b>ATLAS AI</b><small>empresas e PJ</small></div>
@@ -126,12 +142,18 @@ textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;resize:none
     <button onclick="abrirPagamentos()"><span class="ico">⭐</span>Planos</button>
     <button onclick="atalho('/ajuda')"><span class="ico">?</span>Ajuda</button>
   </nav>
+  <div class="group">Conta</div>
+  <nav class="nav">
+    <button onclick="fecharMenu();abrirPagamentos()"><span class="ico">⭐</span>Pagamentos</button>
+    <button onclick="fecharMenu();abrirLogin()"><span class="ico">👤</span>Entrar / Minha conta</button>
+    <button onclick="fecharMenu()"><span class="ico">✕</span>Fechar menu</button>
+  </nav>
   <div class="sidefoot">ATLAS v1.5 alpha<br>Atlas Development Team<br>Suporte inteligente para empresas e PJ</div>
 </aside>
 
 <main>
   <header>
-    <div class="title"><b>ATLAS AI</b><span class="badge">v1.5 alpha</span><button class="topLogin" onclick="abrirPagamentos()">Pagamentos</button><button class="topLogin" id="topLoginBtn" onclick="abrirLogin()">Entrar</button>
+    <div class="title"><button class="menuBtn" aria-label="Abrir menu" onclick="abrirMenu()">☰</button><b>ATLAS AI</b><span class="badge">v1.5 alpha</span><button class="topLogin" onclick="abrirPagamentos()">Pagamentos</button><button class="topLogin" id="topLoginBtn" onclick="abrirLogin()">Entrar</button>
         <span class="betaPill" title="Site em beta, sujeito a bugs e falhas. Reporte para suporteatlasdevs@gmail.com">Beta • <a href="mailto:suporteatlasdevs@gmail.com">suporte</a></span>
         <span class="planBadge" id="planBadge">Plano Grátis</span></div>
     <span class="status">Pronto para analisar sua empresa</span>
@@ -247,6 +269,9 @@ function mostrarPlanos(){
   return `Planos do ATLAS AI (seu plano atual: ${NOMES_PLANOS[planoAtual()]})\n\nATLAS Grátis — R$ 0\n• Analisar planilha, comparar meses, ranking, promoção, alerta de estoque e respostas\n• Até 15 análises por mês (você usou ${usadas} neste mês)\n\nATLAS Plus — R$ 19,90/mês ou R$ 199/ano\n• Tudo do Grátis, sem limite\n• Lucro e margem, relatório e previsão de vendas\n\nATLAS Premium — R$ 49,90/mês ou R$ 499/ano\n• Tudo do Plus\n• Contas, clientes, histórico e cliente sumido\n\nPara assinar, crie sua conta e toque em Assinar. Pagamento com Google Pay e liberação automática.`;
 }
 atualizarBadgePlano();
+function abrirMenu(){document.getElementById('menuLateral').classList.add('open');document.getElementById('menuOverlay').classList.add('open')}
+function fecharMenu(){document.getElementById('menuLateral').classList.remove('open');document.getElementById('menuOverlay').classList.remove('open')}
+document.addEventListener('click',e=>{if(e.target.closest('#menuLateral .nav button'))fecharMenu()});
 function abrirPagamentos(){document.getElementById('pagamentosPage').classList.add('open')}
 function fecharPagamentos(){document.getElementById('pagamentosPage').classList.remove('open')}
 function abrirLogin(){document.getElementById('loginPage').classList.add('open');setTimeout(iniciarLoginGoogle,100)}
