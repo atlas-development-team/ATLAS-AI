@@ -433,7 +433,7 @@ class Handler(BaseHTTPRequestHandler):
             "checkout/sessions",
             {
                 "mode": "subscription",
-                "payment_method_types[0]": "card",
+                "allowed_payment_method_types[0]": "card",
                 "customer_email": usuario["email"],
                 "client_reference_id": str(usuario["id"]),
                 "line_items[0][quantity]": "1",
