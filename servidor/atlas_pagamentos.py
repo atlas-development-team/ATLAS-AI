@@ -228,8 +228,16 @@ def stripe_post(caminho, dados):
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode())
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode())
+    except urllib.error.HTTPError as erro:
+        detalhe = erro.read().decode(errors="ignore")
+        try:
+            mensagem = json.loads(detalhe).get("error", {}).get("message", detalhe)
+        except Exception:
+            mensagem = detalhe
+        raise RuntimeError(f"Stripe recusou: {mensagem}")
 
 
 def verificar_assinatura_stripe(payload, cabecalho):
